@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="f-langGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#00FF88"/>
+<stop offset="100%" stop-color="#00D4FF"/>
+</linearGradient>
+<filter id="f-langGlow">
+<feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+<feMerge>
+<feMergeNode in="coloredBlur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+<circle cx="12" cy="12" r="9" stroke="url(#f-langGrad)" stroke-width="1.5" fill="none" filter="url(#f-langGlow)"/>
+<path d="M12 3c-2 3-3 6-3 9s1 6 3 9" stroke="url(#f-langGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-langGlow)"/>
+<path d="M12 3c2 3 3 6 3 9s-1 6-3 9" stroke="url(#f-langGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-langGlow)"/>
+<line x1="3" y1="12" x2="21" y2="12" stroke="url(#f-langGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-langGlow)"/>
+</svg>

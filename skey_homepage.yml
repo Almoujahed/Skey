@@ -1,0 +1,45 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "🛒 SKey Commerce" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e7]: 🛒
+        - generic [ref=e8]: SKey Commerce
+      - generic [ref=e9]:
+        - generic [ref=e10]: 📍
+        - generic [ref=e11]: "التوصيل إلى: الرياض"
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: 🔍
+        - textbox "ابحث عن منتجات..." [ref=e15]
+      - link "تسجيل الدخول" [ref=e17] [cursor=pointer]:
+        - /url: /login
+      - button "🛒" [ref=e18] [cursor=pointer]:
+        - generic [ref=e19]: 🛒
+  - generic [ref=e20]:
+    - generic [ref=e21]: ⚡
+    - generic [ref=e22]: توصيل سريع خلال 10 دقائق
+  - generic [ref=e24]:
+    - button "🏠 الكل" [ref=e25] [cursor=pointer]:
+      - generic [ref=e26]: 🏠
+      - generic [ref=e27]: الكل
+    - button "🥬 خضروات" [ref=e28] [cursor=pointer]:
+      - generic [ref=e29]: 🥬
+      - generic [ref=e30]: خضروات
+    - button "🍎 فواكه" [ref=e31] [cursor=pointer]:
+      - generic [ref=e32]: 🍎
+      - generic [ref=e33]: فواكه
+    - button "🥛 ألبان" [ref=e34] [cursor=pointer]:
+      - generic [ref=e35]: 🥛
+      - generic [ref=e36]: ألبان
+    - button "🍞 مخبوزات" [ref=e37] [cursor=pointer]:
+      - generic [ref=e38]: 🍞
+      - generic [ref=e39]: مخبوزات
+    - button "🥤 مشروبات" [ref=e40] [cursor=pointer]:
+      - generic [ref=e41]: 🥤
+      - generic [ref=e42]: مشروبات
+    - button "🍿 وجبات خفيفة" [ref=e43] [cursor=pointer]:
+      - generic [ref=e44]: 🍿
+      - generic [ref=e45]: وجبات خفيفة
+  - main [ref=e46]:
+    - heading "جميع المنتجات" [level=2] [ref=e48]

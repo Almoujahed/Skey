@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────────────────────
+# Skey Store — root .gitignore
+#
+# Deliberately NOT ignored (irreplaceable build artifacts — the
+# React 19 source is lost, these are the only surviving copies):
+#   backend-express/public/     (built store served by the backend)
+#   frontend-react19/dist/      (newest built PWA bundle)
+# ─────────────────────────────────────────────────────────────
+
+# Dependencies (reinstallable)
+node_modules/
+
+# Secrets — keep *.example templates tracked
+.env
+.env.local
+.env.*.local
+backend-express/.env
+backend-express/.env.local
+frontend/.env.local
+frontend-react19/.env
+
+# Logs & runtime pids
+*.log
+*.pid
+
+# Local tool/session state
+.vercel/
+.playwright-mcp/
+frontend-react19/dev-dist/
+
+# Live databases & backups (data, not source; regenerable via seed)
+*.sqlite
+*.db
+
+# Rebuildable build output (frontend/ has full source)
+frontend/dist/
+
+# Root-level QA screenshots (artifacts; keep design-system & app assets)
+/*.png
+/*.jpg
+/*.jpeg
+
+# OS / misc junk
+Thumbs.db
+.DS_Store
+docker-desktop-diagnose.json
+*.tmp.js

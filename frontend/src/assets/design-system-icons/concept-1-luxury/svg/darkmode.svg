@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="darkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFD600"/>
+<stop offset="100%" stop-color="#1A1A2E"/>
+</linearGradient>
+<filter id="darkShadow" x="-20%" y="-20%" width="140%" height="140%">
+<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#FFD600" flood-opacity="0.25"/>
+</filter>
+</defs>
+<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="url(#darkGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#darkShadow)"/>
+<circle cx="12" cy="12" r="3" stroke="url(#darkGrad)" stroke-width="1" fill="none" opacity="0.3"/>
+<path d="M12 5V3" stroke="url(#darkGrad)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+<path d="M12 21v-2" stroke="url(#darkGrad)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+<path d="M5 12H3" stroke="url(#darkGrad)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+<path d="M21 12h-2" stroke="url(#darkGrad)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+</svg>

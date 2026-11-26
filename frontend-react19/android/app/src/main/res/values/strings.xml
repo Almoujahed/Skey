@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SKEY STORE</string>
+    <string name="title_activity_main">SKEY STORE</string>
+    <string name="package_name">com.blinkit.app</string>
+    <string name="custom_url_scheme">com.blinkit.app</string>
+</resources>

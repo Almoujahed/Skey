@@ -1,0 +1,682 @@
+import { AppDataSource } from '../../config/database';
+import { Product } from '../../models/Product';
+import { Category } from '../../models/Category';
+import { Brand } from '../../models/Brand';
+import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
+import logger from '../../config/logger';
+import { invalidatePattern } from '../skeyCache';
+import slugify from 'slugify';
+
+const MAX_BULK_ITEMS = 500;
+const MAX_PRICE = 99999999.99; // decimal(10,2) limit
+const MAX_STOCK = 999999999;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface CreateProductInput {
+  sku: string;
+  name: string;
+  categoryId: string;
+  basePrice: number;
+  unit: string;
+  slug?: string;
+  barcode?: string;
+  nameAr?: string;
+  description?: string;
+  descriptionAr?: string;
+  shortDescription?: string;
+  shortDescriptionAr?: string;
+  subCategoryId?: string;
+  brandId?: string;
+  supplierId?: string;
+  salePrice?: number;
+  costPrice?: number;
+  taxRate?: number;
+  taxAmount?: number;
+  weight?: number;
+  weightUnit?: string;
+  dimensions?: string;
+  unitQuantity?: number;
+  minOrderQuantity?: number;
+  maxOrderQuantity?: number;
+  stockQuantity?: number;
+  lowStockThreshold?: number;
+  isInStock?: boolean;
+  isActive?: boolean;
+  isFeatured?: boolean;
+  isNew?: boolean;
+  isOrganic?: boolean;
+  isVegetarian?: boolean;
+  isGlutenFree?: boolean;
+  allergens?: string[];
+  ingredients?: string;
+  ingredientsAr?: string;
+  nutritionFacts?: Record<string, unknown>;
+  storageInstructions?: string;
+  storageInstructionsAr?: string;
+  shelfLifeDays?: number;
+  originCountry?: string;
+  tags?: string[];
+  metaTitle?: string;
+  metaDescription?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export type UpdateProductInput = Partial<CreateProductInput>;
+
+export interface BulkPriceUpdateItem {
+  productId: string;
+  price?: number;
+  percentage?: number;
+}
+
+export interface BulkStockUpdateItem {
+  productId: string;
+  quantity?: number;
+  adjustment?: number;
+}
+
+export type BulkPriceResult =
+  | { productId: string; success: true; price: number }
+  | { productId: string; success: false; error: string };
+
+export type BulkStockResult =
+  | { productId: string; success: true; stockQuantity: number }
+  | { productId: string; success: false; error: string };
+
+const hasMoreThanTwoDecimals = (value: number): boolean => {
+  const scaled = value * 100;
+  return Math.abs(scaled - Math.round(scaled)) > 1e-9;
+};
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+const findDuplicates = (ids: string[]): string[] => {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) {
+      duplicates.add(id);
+    } else {
+      seen.add(id);
+    }
+  }
+  return [...duplicates];
+};
+
+const assertUpdatesArray = (updates: unknown): void => {
+  if (!Array.isArray(updates) || updates.length === 0) {
+    throw new ValidationError('updates must be a non-empty array');
+  }
+  if (updates.length > MAX_BULK_ITEMS) {
+    throw new ValidationError(`updates exceeds the maximum of ${MAX_BULK_ITEMS} items`);
+  }
+};
+
+const assertNoDuplicates = (updates: { productId?: unknown }[]): void => {
+  const ids = updates
+    .filter((u) => typeof u?.productId === 'string' && (u.productId as string).trim() !== '')
+    .map((u) => u.productId as string);
+  const duplicates = findDuplicates(ids);
+  if (duplicates.length > 0) {
+    throw new ValidationError(`Duplicate productId values: ${duplicates.join(', ')}`);
+  }
+};
+
+const validatePriceItem = (item: BulkPriceUpdateItem): string | null => {
+  if (!item || typeof item.productId !== 'string' || item.productId.trim() === '') {
+    return 'productId must be a non-empty string';
+  }
+  const hasPrice = item.price !== undefined;
+  const hasPercentage = item.percentage !== undefined;
+  if (hasPrice === hasPercentage) {
+    return 'Exactly one of price or percentage is required';
+  }
+  if (hasPrice) {
+    const price = item.price as number;
+    if (typeof price !== 'number' || !Number.isFinite(price)) {
+      return 'price must be a finite number';
+    }
+    if (price <= 0) {
+      return 'price must be greater than 0';
+    }
+    if (price > MAX_PRICE) {
+      return `price must be less than or equal to ${MAX_PRICE}`;
+    }
+    if (hasMoreThanTwoDecimals(price)) {
+      return 'price must have at most 2 decimal places';
+    }
+  } else {
+    const percentage = item.percentage as number;
+    if (typeof percentage !== 'number' || !Number.isFinite(percentage)) {
+      return 'percentage must be a finite number';
+    }
+    if (percentage < -99 || percentage > 1000) {
+      return 'percentage must be between -99 and 1000';
+    }
+  }
+  return null;
+};
+
+const validateStockItem = (item: BulkStockUpdateItem): string | null => {
+  if (!item || typeof item.productId !== 'string' || item.productId.trim() === '') {
+    return 'productId must be a non-empty string';
+  }
+  const hasQuantity = item.quantity !== undefined;
+  const hasAdjustment = item.adjustment !== undefined;
+  if (hasQuantity === hasAdjustment) {
+    return 'Exactly one of quantity or adjustment is required';
+  }
+  if (hasQuantity) {
+    const quantity = item.quantity as number;
+    if (typeof quantity !== 'number' || !Number.isFinite(quantity)) {
+      return 'quantity must be a finite number';
+    }
+    if (!Number.isInteger(quantity)) {
+      return 'quantity must be an integer';
+    }
+    if (quantity < 0 || quantity > MAX_STOCK) {
+      return `quantity must be between 0 and ${MAX_STOCK}`;
+    }
+  } else {
+    const adjustment = item.adjustment as number;
+    if (typeof adjustment !== 'number' || !Number.isFinite(adjustment)) {
+      return 'adjustment must be a finite number';
+    }
+    if (!Number.isInteger(adjustment)) {
+      return 'adjustment must be an integer';
+    }
+    if (adjustment === 0) {
+      return 'adjustment must be a non-zero integer';
+    }
+  }
+  return null;
+};
+
+const assertNonEmptyString = (value: unknown, field: string): string => {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ValidationError(`${field} must be a non-empty string`);
+  }
+  return value.trim();
+};
+
+const assertOptionalNonEmptyString = (value: unknown, field: string): string | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  return assertNonEmptyString(value, field);
+};
+
+const assertOptionalNumber = (value: unknown, field: string, opts: { min?: number; max?: number; integer?: boolean; maxDecimals?: number } = {}): number | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new ValidationError(`${field} must be a finite number`);
+  }
+  if (opts.integer && !Number.isInteger(value)) {
+    throw new ValidationError(`${field} must be an integer`);
+  }
+  if (opts.maxDecimals !== undefined && hasMoreThanTwoDecimals(value)) {
+    throw new ValidationError(`${field} must have at most ${opts.maxDecimals} decimal place(s)`);
+  }
+  if (opts.min !== undefined && value < opts.min) {
+    throw new ValidationError(`${field} must be at least ${opts.min}`);
+  }
+  if (opts.max !== undefined && value > opts.max) {
+    throw new ValidationError(`${field} must be at most ${opts.max}`);
+  }
+  return value;
+};
+
+const assertOptionalBoolean = (value: unknown, field: string): boolean | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'boolean') {
+    throw new ValidationError(`${field} must be a boolean`);
+  }
+  return value;
+};
+
+const assertOptionalStringArray = (value: unknown, field: string): string[] | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+    throw new ValidationError(`${field} must be an array of strings`);
+  }
+  return value;
+};
+
+const assertUuid = (value: unknown, field: string): string => {
+  if (typeof value !== 'string' || !UUID_RE.test(value)) {
+    throw new ValidationError(`${field} must be a valid UUID`);
+  }
+  return value;
+};
+
+const assertOptionalUuid = (value: unknown, field: string): string | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  return assertUuid(value, field);
+};
+
+const makeSlug = (name: string): string => slugify(name, { lower: true, strict: true });
+
+/**
+ * Product admin business service.
+ *
+ * Handles admin-only product mutations: bulk price/stock updates and
+ * single-product create/update/delete. All writes go through TypeORM
+ * transactions/repositories and only ever touch declared Product entity
+ * fields on the products table.
+ */
+export class ProductAdminService {
+  async bulkPriceUpdate(updates: BulkPriceUpdateItem[]): Promise<{ results: BulkPriceResult[] }> {
+    assertUpdatesArray(updates);
+    assertNoDuplicates(updates);
+
+    const results: BulkPriceResult[] = [];
+    const candidates: BulkPriceUpdateItem[] = [];
+    for (const update of updates) {
+      const itemError = validatePriceItem(update);
+      if (itemError) {
+        const productId = typeof update?.productId === 'string' ? update.productId : '';
+        results.push({ productId, success: false, error: itemError });
+      } else {
+        candidates.push({ productId: update.productId, price: update.price, percentage: update.percentage });
+      }
+    }
+
+    try {
+      await AppDataSource.transaction(async (manager) => {
+        const productRepository = manager.getRepository(Product);
+        const toApply: { product: Product; newPrice: number }[] = [];
+
+        for (const candidate of candidates) {
+          const product = await productRepository.findOne({ where: { id: candidate.productId } });
+          if (!product) {
+            results.push({ productId: candidate.productId, success: false, error: 'Product not found' });
+            continue;
+          }
+          if (!product.isActive) {
+            results.push({ productId: candidate.productId, success: false, error: 'Product is inactive' });
+            continue;
+          }
+
+          const currentPrice = Number(product.basePrice);
+          const newPrice =
+            candidate.price !== undefined
+              ? round2(candidate.price as number)
+              : round2(currentPrice * (1 + (candidate.percentage as number) / 100));
+
+          if (newPrice <= 0 || newPrice > MAX_PRICE) {
+            results.push({
+              productId: candidate.productId,
+              success: false,
+              error: `Computed price ${newPrice} is out of range (0, ${MAX_PRICE}]`,
+            });
+            continue;
+          }
+
+          toApply.push({ product, newPrice });
+        }
+
+        for (const entry of toApply) {
+          entry.product.basePrice = entry.newPrice;
+          await productRepository.save(entry.product);
+          results.push({ productId: entry.product.id, success: true, price: entry.newPrice });
+        }
+      });
+    } catch (error) {
+      // Transaction rolled back: nothing was persisted, mark candidates failed.
+      const settled = new Set(results.filter((r) => !r.success).map((r) => r.productId));
+      for (const candidate of candidates) {
+        if (!settled.has(candidate.productId)) {
+          results.push({ productId: candidate.productId, success: false, error: 'Transaction failed and was rolled back' });
+        }
+      }
+      logger.error('Bulk price update transaction failed', { error: (error as Error).message });
+    }
+
+    const succeeded = results.filter((r) => r.success).length;
+    logger.info(`Bulk price update completed: ${succeeded} succeeded, ${results.length - succeeded} failed`);
+
+    await this.invalidateProductCaches();
+    return { results };
+  }
+
+  async bulkStockUpdate(updates: BulkStockUpdateItem[]): Promise<{ results: BulkStockResult[] }> {
+    assertUpdatesArray(updates);
+    assertNoDuplicates(updates);
+
+    const results: BulkStockResult[] = [];
+    const candidates: BulkStockUpdateItem[] = [];
+    for (const update of updates) {
+      const itemError = validateStockItem(update);
+      if (itemError) {
+        const productId = typeof update?.productId === 'string' ? update.productId : '';
+        results.push({ productId, success: false, error: itemError });
+      } else {
+        candidates.push({ productId: update.productId, quantity: update.quantity, adjustment: update.adjustment });
+      }
+    }
+
+    try {
+      await AppDataSource.transaction(async (manager) => {
+        const productRepository = manager.getRepository(Product);
+        const toApply: { product: Product; newStock: number }[] = [];
+
+        for (const candidate of candidates) {
+          const product = await productRepository.findOne({ where: { id: candidate.productId } });
+          if (!product) {
+            results.push({ productId: candidate.productId, success: false, error: 'Product not found' });
+            continue;
+          }
+          if (!product.isActive) {
+            results.push({ productId: candidate.productId, success: false, error: 'Product is inactive' });
+            continue;
+          }
+
+          const currentStock = Number(product.stockQuantity);
+          const newStock =
+            candidate.quantity !== undefined
+              ? (candidate.quantity as number)
+              : currentStock + (candidate.adjustment as number);
+
+          if (candidate.adjustment !== undefined && newStock < 0) {
+            results.push({
+              productId: candidate.productId,
+              success: false,
+              error: `Adjustment would result in negative stock (current: ${currentStock}, adjustment: ${candidate.adjustment})`,
+            });
+            continue;
+          }
+
+          toApply.push({ product, newStock });
+        }
+
+        for (const entry of toApply) {
+          entry.product.stockQuantity = entry.newStock;
+          await productRepository.save(entry.product);
+          results.push({ productId: entry.product.id, success: true, stockQuantity: entry.newStock });
+        }
+      });
+    } catch (error) {
+      const settled = new Set(results.filter((r) => !r.success).map((r) => r.productId));
+      for (const candidate of candidates) {
+        if (!settled.has(candidate.productId)) {
+          results.push({ productId: candidate.productId, success: false, error: 'Transaction failed and was rolled back' });
+        }
+      }
+      logger.error('Bulk stock update transaction failed', { error: (error as Error).message });
+    }
+
+    const succeeded = results.filter((r) => r.success).length;
+    logger.info(`Bulk stock update completed: ${succeeded} succeeded, ${results.length - succeeded} failed`);
+
+    await this.invalidateProductCaches();
+    return { results };
+  }
+
+  async createProduct(input: CreateProductInput): Promise<Product> {
+    const sku = assertNonEmptyString(input?.sku, 'sku');
+    if (sku.length > 100) {
+      throw new ValidationError('sku must be at most 100 characters');
+    }
+    const name = assertNonEmptyString(input?.name, 'name');
+    if (name.length > 255) {
+      throw new ValidationError('name must be at most 255 characters');
+    }
+    const categoryId = assertUuid(input?.categoryId, 'categoryId');
+    const basePrice = assertOptionalNumber(input?.basePrice, 'basePrice', { min: 0.01, max: MAX_PRICE, maxDecimals: 2 });
+    if (basePrice === undefined) {
+      throw new ValidationError('basePrice is required');
+    }
+    const unit = assertNonEmptyString(input?.unit, 'unit');
+    if (unit.length > 50) {
+      throw new ValidationError('unit must be at most 50 characters');
+    }
+    const providedSlug = assertOptionalNonEmptyString(input?.slug, 'slug');
+    const validated = this.validateOptionalProductFields(input as unknown as Record<string, unknown>);
+
+    const productRepository = AppDataSource.getRepository(Product);
+    const categoryRepository = AppDataSource.getRepository(Category);
+
+    const category = await categoryRepository.findOne({ where: { id: categoryId } });
+    if (!category) {
+      throw new ValidationError('categoryId does not reference an existing category');
+    }
+    if (validated.brandId !== undefined) {
+      const brand = await AppDataSource.getRepository(Brand).findOne({ where: { id: validated.brandId as string } });
+      if (!brand) {
+        throw new ValidationError('brandId does not reference an existing brand');
+      }
+    }
+
+    const skuOwner = await productRepository.findOne({ where: { sku } });
+    if (skuOwner) {
+      throw new ConflictError(`A product with sku '${sku}' already exists`);
+    }
+
+    const slug = providedSlug ?? makeSlug(name);
+    if (!slug) {
+      throw new ValidationError('slug could not be generated from name; provide slug explicitly');
+    }
+    const slugOwner = await productRepository.findOne({ where: { slug } });
+    if (slugOwner) {
+      if (providedSlug) {
+        throw new ConflictError(`A product with slug '${slug}' already exists`);
+      }
+      throw new ConflictError(`Generated slug '${slug}' is already taken; provide slug explicitly`);
+    }
+
+    const product = productRepository.create({
+      sku,
+      name,
+      categoryId,
+      basePrice,
+      unit,
+      slug,
+      ...(validated as Record<string, unknown>),
+    });
+
+    const saved = await AppDataSource.transaction(async (manager) => {
+      return manager.getRepository(Product).save(product);
+    });
+
+    logger.info(`Product created: ${saved.id} (${saved.sku})`);
+    await this.invalidateProductCaches();
+    return saved;
+  }
+
+  async updateProduct(id: string, input: UpdateProductInput): Promise<Product> {
+    const productId = assertUuid(id, 'Product id');
+    const validated = this.validateOptionalProductFields((input ?? {}) as unknown as Record<string, unknown>, { partial: true });
+
+    const productRepository = AppDataSource.getRepository(Product);
+    const product = await productRepository.findOne({ where: { id: productId } });
+    if (!product) {
+      throw new NotFoundError('Product');
+    }
+
+    if (validated.sku !== undefined && validated.sku !== product.sku) {
+      const skuOwner = await productRepository.findOne({ where: { sku: validated.sku as string } });
+      if (skuOwner && skuOwner.id !== product.id) {
+        throw new ConflictError(`A product with sku '${validated.sku}' already exists`);
+      }
+      product.sku = validated.sku as string;
+    }
+    if (validated.slug !== undefined && validated.slug !== product.slug) {
+      const slugOwner = await productRepository.findOne({ where: { slug: validated.slug as string } });
+      if (slugOwner && slugOwner.id !== product.id) {
+        throw new ConflictError(`A product with slug '${validated.slug}' already exists`);
+      }
+      product.slug = validated.slug as string;
+    }
+    if (validated.categoryId !== undefined && validated.categoryId !== product.categoryId) {
+      const category = await AppDataSource.getRepository(Category).findOne({ where: { id: validated.categoryId as string } });
+      if (!category) {
+        throw new ValidationError('categoryId does not reference an existing category');
+      }
+      product.categoryId = validated.categoryId as string;
+    }
+    if (validated.brandId !== undefined && validated.brandId !== product.brandId) {
+      const brand = await AppDataSource.getRepository(Brand).findOne({ where: { id: validated.brandId as string } });
+      if (!brand) {
+        throw new ValidationError('brandId does not reference an existing brand');
+      }
+    }
+
+    for (const [key, value] of Object.entries(validated)) {
+      if (key === 'sku' || key === 'slug' || key === 'categoryId') {
+        continue;
+      }
+      if (value !== undefined) {
+        (product as unknown as Record<string, unknown>)[key] = value;
+      }
+    }
+
+    const saved = await AppDataSource.transaction(async (manager) => {
+      return manager.getRepository(Product).save(product);
+    });
+
+    logger.info(`Product updated: ${saved.id}`);
+    await this.invalidateProductCaches();
+    return saved;
+  }
+
+  async deleteProduct(id: string): Promise<{ productId: string; deleted: true }> {
+    const productId = assertUuid(id, 'Product id');
+
+    const productRepository = AppDataSource.getRepository(Product);
+    const product = await productRepository.findOne({ where: { id: productId } });
+    if (!product) {
+      throw new NotFoundError('Product');
+    }
+
+    await AppDataSource.transaction(async (manager) => {
+      await manager.getRepository(Product).softDelete(product.id);
+    });
+
+    logger.info(`Product soft-deleted: ${product.id} (${product.sku})`);
+    await this.invalidateProductCaches();
+    return { productId: product.id, deleted: true };
+  }
+
+  /**
+   * Validates optional Product entity fields and returns the camelCase
+   * property values ready to assign. When `partial` is false the caller
+   * must have validated required fields beforehand.
+   */
+  private validateOptionalProductFields(
+    input: Record<string, unknown>,
+    _opts: { partial?: boolean } = {}
+  ): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+
+    const optionalStrings: [string, number][] = [
+      ['name', 255],
+      ['unit', 50],
+      ['barcode', 100],
+      ['nameAr', 255],
+      ['description', Number.MAX_SAFE_INTEGER],
+      ['descriptionAr', Number.MAX_SAFE_INTEGER],
+      ['shortDescription', Number.MAX_SAFE_INTEGER],
+      ['shortDescriptionAr', Number.MAX_SAFE_INTEGER],
+      ['dimensions', Number.MAX_SAFE_INTEGER],
+      ['weightUnit', 10],
+      ['ingredients', Number.MAX_SAFE_INTEGER],
+      ['ingredientsAr', Number.MAX_SAFE_INTEGER],
+      ['storageInstructions', Number.MAX_SAFE_INTEGER],
+      ['storageInstructionsAr', Number.MAX_SAFE_INTEGER],
+      ['originCountry', 100],
+      ['metaTitle', 200],
+      ['metaDescription', Number.MAX_SAFE_INTEGER],
+    ];
+    for (const [field, maxLength] of optionalStrings) {
+      const value = assertOptionalNonEmptyString(input[field], field);
+      if (value !== undefined) {
+        if (maxLength !== Number.MAX_SAFE_INTEGER && value.length > maxLength) {
+          throw new ValidationError(`${field} must be at most ${maxLength} characters`);
+        }
+        out[field] = value;
+      }
+    }
+
+    for (const field of ['categoryId', 'subCategoryId', 'brandId', 'supplierId']) {
+      const value = assertOptionalUuid(input[field], field);
+      if (value !== undefined) {
+        out[field] = value;
+      }
+    }
+
+    const optionalNumbers: [string, { min?: number; max?: number; integer?: boolean; maxDecimals?: number }][] = [
+      ['basePrice', { min: 0.01, max: MAX_PRICE, maxDecimals: 2 }],
+      ['salePrice', { min: 0.01, max: MAX_PRICE, maxDecimals: 2 }],
+      ['costPrice', { min: 0, max: MAX_PRICE, maxDecimals: 2 }],
+      ['taxRate', { min: 0, max: 100, maxDecimals: 2 }],
+      ['taxAmount', { min: 0, max: MAX_PRICE, maxDecimals: 2 }],
+      ['weight', { min: 0 }],
+      ['unitQuantity', { min: 0 }],
+      ['minOrderQuantity', { min: 1, integer: true }],
+      ['maxOrderQuantity', { min: 1, integer: true }],
+      ['stockQuantity', { min: 0, integer: true, max: MAX_STOCK }],
+      ['lowStockThreshold', { min: 0, integer: true }],
+      ['shelfLifeDays', { min: 0, integer: true }],
+    ];
+    for (const [field, opts] of optionalNumbers) {
+      const value = assertOptionalNumber(input[field], field, opts);
+      if (value !== undefined) {
+        out[field] = value;
+      }
+    }
+
+    for (const field of [
+      'isInStock',
+      'isActive',
+      'isFeatured',
+      'isNew',
+      'isOrganic',
+      'isVegetarian',
+      'isGlutenFree',
+    ]) {
+      const value = assertOptionalBoolean(input[field], field);
+      if (value !== undefined) {
+        out[field] = value;
+      }
+    }
+
+    for (const field of ['allergens', 'tags']) {
+      const value = assertOptionalStringArray(input[field], field);
+      if (value !== undefined) {
+        out[field] = value;
+      }
+    }
+
+    for (const field of ['nutritionFacts', 'metadata']) {
+      const value = input[field];
+      if (value !== undefined && value !== null) {
+        if (typeof value !== 'object' || Array.isArray(value)) {
+          throw new ValidationError(`${field} must be an object`);
+        }
+        out[field] = value;
+      }
+    }
+
+    return out;
+  }
+
+  private async invalidateProductCaches(): Promise<void> {
+    // Safe to call when Redis is down (skeyCache swallows errors internally).
+    await invalidatePattern('price:*');
+    await invalidatePattern('stock:*');
+    await invalidatePattern('products:*');
+    await invalidatePattern('product-id:*');
+    await invalidatePattern('product-slug:*');
+    await invalidatePattern('product-count');
+  }
+}
+
+export const productAdminService = new ProductAdminService();

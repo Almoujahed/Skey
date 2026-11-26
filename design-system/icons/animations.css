@@ -1,0 +1,228 @@
+/* ============================================
+   PREMIUM ICON SYSTEM - ANIMATIONS & EFFECTS
+   CSS utilities for micro-animations and interactions
+   ============================================ */
+
+/* Base Icon Styles */
+.premium-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, filter;
+}
+
+/* Hover Effects */
+.icon-hover:hover {
+  transform: scale(1.12);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+}
+
+.icon-hover-luxury:hover {
+  transform: scale(1.08) translateY(-2px);
+  filter: drop-shadow(0 8px 24px rgba(255, 214, 0, 0.3));
+}
+
+.icon-hover-minimal:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(0 2px 8px rgba(26, 26, 46, 0.1));
+}
+
+.icon-hover-futuristic:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 16px rgba(0, 255, 136, 0.5));
+}
+
+/* Tap/Click Effects */
+.icon-tap:active {
+  transform: scale(0.92);
+  transition: transform 0.1s ease;
+}
+
+/* Loading Animations */
+@keyframes icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.icon-loading {
+  animation: icon-spin 1s linear infinite;
+}
+
+@keyframes icon-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.icon-pulse {
+  animation: icon-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.icon-bounce {
+  animation: icon-bounce 0.6s ease-in-out infinite;
+}
+
+/* Notification Badge Pulse */
+@keyframes badge-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 59, 48, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+}
+
+.icon-badge-pulse {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+/* Success Animation */
+@keyframes check-draw {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.icon-success path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: check-draw 0.3s ease forwards;
+}
+
+/* Error Shake */
+@keyframes icon-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.icon-error {
+  animation: icon-shake 0.2s ease-in-out 2;
+}
+
+/* Glow Effects */
+.icon-glow-luxury {
+  filter: drop-shadow(0 0 8px rgba(255, 214, 0, 0.4));
+}
+
+.icon-glow-futuristic {
+  filter: drop-shadow(0 0 12px rgba(0, 255, 136, 0.6));
+}
+
+/* Float Animation */
+@keyframes icon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.icon-float {
+  animation: icon-float 3s ease-in-out infinite;
+}
+
+/* Shimmer Effect */
+@keyframes icon-shimmer {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.2); }
+  100% { filter: brightness(1); }
+}
+
+.icon-shimmer {
+  animation: icon-shimmer 2s ease-in-out infinite;
+}
+
+/* Entrance Animations */
+@keyframes icon-fade-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.icon-fade-in {
+  animation: icon-fade-in 0.3s ease-out forwards;
+}
+
+@keyframes icon-slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.icon-slide-up {
+  animation: icon-slide-up 0.3s ease-out forwards;
+}
+
+/* Staggered Children */
+.icon-stagger-1 { animation-delay: 0.05s; }
+.icon-stagger-2 { animation-delay: 0.1s; }
+.icon-stagger-3 { animation-delay: 0.15s; }
+.icon-stagger-4 { animation-delay: 0.2s; }
+.icon-stagger-5 { animation-delay: 0.25s; }
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .icon-auto-theme {
+    filter: brightness(1.2);
+  }
+  
+  .icon-hover-minimal:hover {
+    filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.1));
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .premium-icon,
+  .icon-hover,
+  .icon-hover-luxury,
+  .icon-hover-minimal,
+  .icon-hover-futuristic,
+  .icon-tap,
+  .icon-loading,
+  .icon-pulse,
+  .icon-bounce,
+  .icon-badge-pulse,
+  .icon-error,
+  .icon-float,
+  .icon-shimmer,
+  .icon-fade-in,
+  .icon-slide-up {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Size Variants */
+.icon-xs { width: 16px; height: 16px; }
+.icon-sm { width: 20px; height: 20px; }
+.icon-md { width: 24px; height: 24px; }
+.icon-lg { width: 32px; height: 32px; }
+.icon-xl { width: 48px; height: 48px; }
+.icon-2xl { width: 64px; height: 64px; }
+.icon-3xl { width: 96px; height: 96px; }
+
+/* Container Styles */
+.icon-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.icon-container-glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.icon-container-neumorphic {
+  background: linear-gradient(145deg, #ffffff, #f0f0f0);
+  box-shadow: 
+    8px 8px 16px #d1d1d1,
+    -8px -8px 16px #ffffff;
+}
+
+.icon-container-dark {
+  background: rgba(10, 10, 15, 0.8);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+}

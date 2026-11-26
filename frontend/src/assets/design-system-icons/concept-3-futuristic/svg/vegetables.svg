@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="f-vegGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#00FF88"/>
+<stop offset="100%" stop-color="#00D4FF"/>
+</linearGradient>
+<filter id="f-vegGlow">
+<feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+<feMerge>
+<feMergeNode in="coloredBlur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+<path d="M12 22c4.97 0 9-4.03 9-9V7c0-4.97-4.03-9-9-9S3 2.03 3 7v6c0 4.97 4.03 9 9 9z" stroke="url(#f-vegGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#f-vegGlow)"/>
+<path d="M12 8v8" stroke="url(#f-vegGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-vegGlow)"/>
+<path d="M8 12h8" stroke="url(#f-vegGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-vegGlow)"/>
+</svg>

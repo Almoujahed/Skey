@@ -1,0 +1,2 @@
+import{u as s}from"./query-DG6P6wnP.js";import{q as i,k as n}from"./index-DKR3yQA2.js";import{a as u}from"./appFallback-BuoeqJIy.js";const m="admin-categories";function o(e,a){const t=new Map(e.map(r=>[r.id,r]));return a.forEach(r=>t.set(r.id,r)),Array.from(t.values())}function y(){return s({queryKey:[m],queryFn:async()=>{const e=o(i(),u());try{const{data:a}=await n.get("/admin/categories");if(Array.isArray(a.data)&&a.data.length>0)return o(e,a.data)}catch{}return e}})}export{y as u};
+//# sourceMappingURL=useAdminCategories-Becx5Vv9.js.map

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="f-frozenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#74C0FC"/>
+<stop offset="100%" stop-color="#00FF88"/>
+</linearGradient>
+<filter id="f-frozenGlow">
+<feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+<feMerge>
+<feMergeNode in="coloredBlur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+<rect x="3" y="3" width="18" height="18" rx="3" stroke="url(#f-frozenGrad)" stroke-width="1.5" fill="none" filter="url(#f-frozenGlow)"/>
+<line x1="12" y1="3" x2="12" y2="21" stroke="url(#f-frozenGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-frozenGlow)"/>
+<line x1="3" y1="12" x2="21" y2="12" stroke="url(#f-frozenGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-frozenGlow)"/>
+</svg>

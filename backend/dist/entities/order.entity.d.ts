@@ -1,0 +1,38 @@
+import { User } from './user.entity';
+import { UserAddress } from './user-address.entity';
+import { Warehouse } from './warehouse.entity';
+import { DeliveryDriver } from './delivery-driver.entity';
+import { OrderItem } from './order-item.entity';
+export declare class Order {
+    id: string;
+    orderNumber: string;
+    user: User;
+    userId: string;
+    status: string;
+    paymentStatus: string;
+    fulfillmentStatus: string;
+    subtotal: number;
+    discountAmount: number;
+    taxAmount: number;
+    deliveryFee: number;
+    tipAmount: number;
+    totalAmount: number;
+    deliveryType: string;
+    deliveryAddress: UserAddress;
+    deliveryAddressId: string;
+    deliveryInstructions: string;
+    preferredDeliveryTime: Date;
+    estimatedDeliveryTime: Date;
+    actualDeliveryTime: Date;
+    warehouse: Warehouse;
+    warehouseId: string;
+    assignedDriver: DeliveryDriver;
+    assignedDriverId: string;
+    source: string;
+    notes: string;
+    tags: string[];
+    metadata: Record<string, any>;
+    createdAt: Date;
+    updatedAt: Date;
+    items: OrderItem[];
+}

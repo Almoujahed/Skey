@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="notifGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFD600"/>
+<stop offset="100%" stop-color="#FF9500"/>
+</linearGradient>
+<filter id="notifShadow" x="-20%" y="-20%" width="140%" height="140%">
+<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#FFD600" flood-opacity="0.25"/>
+</filter>
+</defs>
+<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="url(#notifGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#notifShadow)"/>
+<path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="url(#notifGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 8c0-2.2.7-4.3 2-6" stroke="url(#notifGrad)" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+<path d="M22 8a10 10 0 0 0-2-6" stroke="url(#notifGrad)" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+</svg>

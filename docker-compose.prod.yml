@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: blinkit-postgres
+    environment:
+      POSTGRES_DB: blinkit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-blinkit123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/postgresql-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - blinkit-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: blinkit-redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - blinkit-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend-express
+      dockerfile: Dockerfile
+    container_name: blinkit-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: blinkit
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-blinkit123}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-blinkit-jwt-secret-2024}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-blinkit-refresh-secret-2024}
+      API_URL: http://localhost/api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "3001:3001"
+    networks:
+      - blinkit-network
+    restart: unless-stopped
+
+  # Frontend (Nginx)
+  frontend:
+    build:
+      context: ./frontend-react19
+      dockerfile: Dockerfile
+    container_name: blinkit-frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - blinkit-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  blinkit-network:
+    driver: bridge

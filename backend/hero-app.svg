@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a24;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#252532;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="20" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#bgGrad)" rx="24" />
+  
+  <!-- Glow effect -->
+  <circle cx="400" cy="300" r="250" fill="url(#accentGrad)" opacity="0.1" filter="url(#glow)" />
+  
+  <!-- Phone frame -->
+  <rect x="250" y="50" width="300" height="500" rx="32" fill="#0a0a0f" stroke="rgba(99,102,241,0.3)" stroke-width="2" />
+  
+  <!-- Phone notch -->
+  <rect x="340" y="55" width="120" height="20" rx="10" fill="#0a0a0f" />
+  
+  <!-- App Header -->
+  <rect x="260" y="80" width="280" height="50" rx="8" fill="#1a1a24" />
+  <text x="300" y="112" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#6366f1">BLinkit</text>
+  <rect x="480" y="95" width="40" height="20" rx="10" fill="#6366f1" opacity="0.3" />
+  
+  <!-- Search bar -->
+  <rect x="270" y="140" width="260" height="36" rx="18" fill="#252532" stroke="rgba(99,102,241,0.2)" stroke-width="1" />
+  <text x="300" y="164" font-family="Arial, sans-serif" font-size="12" fill="#64748b">ابحث عن منتجات...</text>
+  
+  <!-- Category pills -->
+  <rect x="270" y="190" width="60" height="28" rx="14" fill="#6366f1" />
+  <text x="285" y="209" font-family="Arial, sans-serif" font-size="10" fill="white">الكل</text>
+  <rect x="340" y="190" width="80" height="28" rx="14" fill="#252532" stroke="rgba(99,102,241,0.2)" />
+  <text x="355" y="209" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">خضروات</text>
+  <rect x="430" y="190" width="80" height="28" rx="14" fill="#252532" stroke="rgba(99,102,241,0.2)" />
+  <text x="445" y="209" font-family="Arial, sans-serif" font-size="10" fill="#94a3b8">ألبان</text>
+  
+  <!-- Product cards -->
+  <rect x="270" y="240" width="120" height="140" rx="16" fill="#1a1a24" stroke="rgba(99,102,241,0.15)" stroke-width="1" />
+  <rect x="280" y="250" width="100" height="80" rx="12" fill="#252532" />
+  <text x="300" y="300" font-family="Arial, sans-serif" font-size="40" fill="white">🍉</text>
+  <text x="280" y="350" font-family="Arial, sans-serif" font-size="11" fill="#f1f5f9">بطيخ أحمر</text>
+  <text x="280" y="368" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#818cf8">19.99 ر.س</text>
+  <rect x="360" y="355" width="24" height="24" rx="8" fill="#6366f1" />
+  <text x="368" y="372" font-family="Arial, sans-serif" font-size="16" fill="white">+</text>
+  
+  <rect x="400" y="240" width="120" height="140" rx="16" fill="#1a1a24" stroke="rgba(99,102,241,0.15)" stroke-width="1" />
+  <rect x="410" y="250" width="100" height="80" rx="12" fill="#252532" />
+  <text x="430" y="300" font-family="Arial, sans-serif" font-size="40" fill="white">🥒</text>
+  <text x="410" y="350" font-family="Arial, sans-serif" font-size="11" fill="#f1f5f9">خيار إنجليزي</text>
+  <text x="410" y="368" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#818cf8">5.50 ر.س</text>
+  <rect x="490" y="355" width="24" height="24" rx="8" fill="#6366f1" />
+  <text x="498" y="372" font-family="Arial, sans-serif" font-size="16" fill="white">+</text>
+  
+  <!-- Bottom nav -->
+  <rect x="260" y="520" width="280" height="30" rx="8" fill="#1a1a24" />
+  <text x="300" y="540" font-family="Arial, sans-serif" font-size="16" fill="#6366f1">🏠</text>
+  <text x="380" y="540" font-family="Arial, sans-serif" font-size="16" fill="#64748b">🛒</text>
+  <text x="460" y="540" font-family="Arial, sans-serif" font-size="16" fill="#64748b">👤</text>
+  
+  <!-- Floating elements -->
+  <circle cx="150" cy="200" r="30" fill="url(#accentGrad)" opacity="0.2" />
+  <circle cx="650" cy="400" r="40" fill="url(#accentGrad)" opacity="0.15" />
+  <circle cx="180" cy="450" r="20" fill="#22d3ee" opacity="0.2" />
+  
+  <!-- Speed badge -->
+  <rect x="520" y="150" width="100" height="36" rx="18" fill="rgba(34,197,94,0.15)" stroke="rgba(34,197,94,0.3)" stroke-width="1" />
+  <text x="535" y="173" font-family="Arial, sans-serif" font-size="12" fill="#22c55e">⚡ 10 دقائق</text>
+</svg>

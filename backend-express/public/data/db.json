@@ -1,0 +1,5579 @@
+{
+  "categories": [
+    {
+      "id": "groceries",
+      "name": "Groceries",
+      "nameAr": "انال",
+      "icon": "🛍️",
+      "description": "Daily essential groceries",
+      "descriptionAr": "انالعيوارات",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": "fruits",
+      "name": "Fruits",
+      "nameAr": "بغاء",
+      "icon": "🍎",
+      "description": "Fresh local and imported fruits",
+      "descriptionAr": "بغاء انايينات",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": "vegetables",
+      "name": "Vegetables",
+      "nameAr": "خكرابار",
+      "icon": "🥦",
+      "description": "Fresh seasonal vegetables",
+      "descriptionAr": "خكرابار منييينات",
+      "sortOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": "dairy",
+      "name": "Dairy",
+      "nameAr": "اينا",
+      "icon": "🥛",
+      "description": "Milk, cheese, and dairy products",
+      "descriptionAr": "هويم ينيم منييينات",
+      "sortOrder": 4,
+      "isActive": true
+    },
+    {
+      "id": "bakery",
+      "name": "Bakery",
+      "nameAr": "م٨ٶاتار",
+      "icon": "🥖",
+      "description": "Fresh bread, cakes, and pastries",
+      "descriptionAr": "انيم ينيم منييينات",
+      "sortOrder": 5,
+      "isActive": true
+    },
+    {
+      "id": "meat",
+      "name": "Meat",
+      "nameAr": "هطيم",
+      "icon": "🥩",
+      "description": "Fresh meat and poultry",
+      "descriptionAr": "هطيم منييينات",
+      "sortOrder": 6,
+      "isActive": true
+    },
+    {
+      "id": "frozen",
+      "name": "Frozen",
+      "nameAr": "ميممكلاة",
+      "icon": "❄️",
+      "description": "Frozen foods and ready meals",
+      "descriptionAr": "انيم منييينات",
+      "sortOrder": 7,
+      "isActive": true
+    },
+    {
+      "id": "beverages",
+      "name": "Beverages",
+      "nameAr": "مُراتالت",
+      "icon": "🧃",
+      "description": "Juices, soft drinks, and water",
+      "descriptionAr": "منيم منيم منييينات",
+      "sortOrder": 8,
+      "isActive": true
+    },
+    {
+      "id": "personal-care",
+      "name": "Personal Care",
+      "nameAr": "انابفيات",
+      "icon": "🧴",
+      "description": "Hygiene and personal care items",
+      "descriptionAr": "منيم منيم منييينات",
+      "sortOrder": 9,
+      "isActive": true
+    },
+    {
+      "id": "cleaning",
+      "name": "Cleaning",
+      "nameAr": "منما؃لاة",
+      "icon": "🧼",
+      "description": "Household cleaning supplies",
+      "descriptionAr": "منيم منيم منييينات",
+      "sortOrder": 10,
+      "isActive": true
+    },
+    {
+      "id": "snacks",
+      "name": "Snacks",
+      "nameAr": "خننبفيات",
+      "icon": "🍿",
+      "description": "Chips, biscuits, and light snacks",
+      "descriptionAr": "منيم منيم منييينات",
+      "sortOrder": 11,
+      "isActive": true
+    },
+    {
+      "id": "pharmacy",
+      "name": "Pharmacy",
+      "nameAr": "اكيبفيا",
+      "icon": "💊",
+      "description": "Medicines and health essentials",
+      "descriptionAr": "منيم منيم منييينات",
+      "sortOrder": 12,
+      "isActive": true
+    }
+  ],
+  "cities": [
+    {
+      "id": 1,
+      "name": "Addis Ababa",
+      "deliveryFee": 25,
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Dire Dawa",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "name": "Mekelle",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "name": "Gondar",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "name": "Bahir Dar",
+      "deliveryFee": 28,
+      "isActive": true
+    },
+    {
+      "id": 6,
+      "name": "Hawassa",
+      "deliveryFee": 32,
+      "isActive": true
+    },
+    {
+      "id": 7,
+      "name": "Adama",
+      "deliveryFee": 28,
+      "isActive": true
+    },
+    {
+      "id": 8,
+      "name": "Jimma",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 9,
+      "name": "Dessie",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 10,
+      "name": "Jijiga",
+      "deliveryFee": 40,
+      "isActive": true
+    },
+    {
+      "id": 11,
+      "name": "Shashamane",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 12,
+      "name": "Bishoftu",
+      "deliveryFee": 25,
+      "isActive": true
+    },
+    {
+      "id": 13,
+      "name": "Arba Minch",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 14,
+      "name": "Harar",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 15,
+      "name": "Sodo",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 16,
+      "name": "Debre Berhan",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 17,
+      "name": "Nekemte",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 18,
+      "name": "Axum",
+      "deliveryFee": 40,
+      "isActive": true
+    },
+    {
+      "id": 19,
+      "name": "Lalibela",
+      "deliveryFee": 40,
+      "isActive": true
+    },
+    {
+      "id": 20,
+      "name": "Debre Markos",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 21,
+      "name": "Kombolcha",
+      "deliveryFee": 32,
+      "isActive": true
+    },
+    {
+      "id": 22,
+      "name": "Wolaita Sodo",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 23,
+      "name": "Hosaena",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 24,
+      "name": "Gambela",
+      "deliveryFee": 45,
+      "isActive": true
+    },
+    {
+      "id": 25,
+      "name": "Asosa",
+      "deliveryFee": 40,
+      "isActive": true
+    },
+    {
+      "id": 26,
+      "name": "Dilla",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 27,
+      "name": "Debre Tabor",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 28,
+      "name": "Woldiya",
+      "deliveryFee": 35,
+      "isActive": true
+    },
+    {
+      "id": 29,
+      "name": "Ambo",
+      "deliveryFee": 30,
+      "isActive": true
+    },
+    {
+      "id": 30,
+      "name": "Burayu",
+      "deliveryFee": 25,
+      "isActive": true
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": 1,
+      "name": "Cash on Delivery",
+      "nameAr": "انيم منيم منييينات",
+      "code": "COD",
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Telebirr",
+      "nameAr": "منيم منيم منييينات",
+      "code": "TELEBIRR",
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "name": "CBE Birr",
+      "nameAr": "منيم منيم منييينات",
+      "code": "CBE_BIRR",
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "name": "Credit Card",
+      "nameAr": "انيم منيم منييينات",
+      "code": "CARD",
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "name": "Bank Transfer",
+      "nameAr": "منيم منيم منييينات",
+      "code": "BANK",
+      "isActive": true
+    }
+  ],
+  "products": [
+    {
+      "id": "p001",
+      "name": "Ethiopian Teff Flour",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ethiopian-teff-flour",
+      "description": "Premium whole grain teff flour for injera.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 185,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "teff",
+        "flour",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p002",
+      "name": "Shiro Powder",
+      "nameAr": "انال ابمالليينات",
+      "slug": "shiro-powder",
+      "description": "Traditional chickpea flour blend for shiro wot.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "shiro",
+        "chickpea",
+        "spice"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=2"
+        }
+      ],
+      "salePrice": 85
+    },
+    {
+      "id": "p003",
+      "name": "Berbere Spice Mix",
+      "nameAr": "انال ابمالليينات",
+      "slug": "berbere-spice-mix",
+      "description": "Authentic Ethiopian berbere spice blend.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "berbere",
+        "spice",
+        "hot"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p004",
+      "name": "White Rice",
+      "nameAr": "انال ابمالليينات",
+      "slug": "white-rice",
+      "description": "Long grain white rice, perfect for everyday meals.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "kg",
+      "weight": 5,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "rice",
+        "grain",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p005",
+      "name": "Red Lentils",
+      "nameAr": "انال ابمالليينات",
+      "slug": "red-lentils",
+      "description": "Split red lentils for misir wot.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "lentils",
+        "pulse",
+        "vegan"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p006",
+      "name": "Chickpeas",
+      "nameAr": "انال ابمالليينات",
+      "slug": "chickpeas",
+      "description": "Dried chickpeas for traditional dishes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 160,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "chickpea",
+        "pulse",
+        "protein"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p007",
+      "name": "Sunflower Oil",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sunflower-oil",
+      "description": "Pure sunflower cooking oil.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 320,
+      "unit": "L",
+      "weight": 3,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "oil",
+        "cooking",
+        "sunflower"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p008",
+      "name": "Pasta Penne",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pasta-penne",
+      "description": "Italian style penne pasta.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "groceries",
+      "tags": [
+        "pasta",
+        "italian",
+        "quick"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p009",
+      "name": "Tomato Paste",
+      "nameAr": "انال ابمالليينات",
+      "slug": "tomato-paste",
+      "description": "Concentrated tomato paste for cooking.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "tomato",
+        "paste",
+        "sauce"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p010",
+      "name": "Sugar",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sugar",
+      "description": "White refined sugar.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "kg",
+      "weight": 2,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "sugar",
+        "sweetener",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p011",
+      "name": "Salt",
+      "nameAr": "انال ابمالليينات",
+      "slug": "salt",
+      "description": "Iodized table salt.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 25,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 400,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "salt",
+        "iodized",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p012",
+      "name": "Coffee Beans",
+      "nameAr": "انال ابمالليينات",
+      "slug": "coffee-beans",
+      "description": "Ethiopian Yirgacheffe coffee beans.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 350,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "coffee",
+        "yirgacheffe",
+        "premium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=12"
+        }
+      ],
+      "salePrice": 310
+    },
+    {
+      "id": "p013",
+      "name": "Niter Kibbeh",
+      "nameAr": "انال ابمالليينات",
+      "slug": "niter-kibbeh",
+      "description": "Spiced clarified butter.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 210,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "butter",
+        "spiced",
+        "traditional"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p014",
+      "name": "Honey",
+      "nameAr": "انال ابمالليينات",
+      "slug": "honey",
+      "description": "Pure Ethiopian white honey.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 280,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 50,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "honey",
+        "natural",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p015",
+      "name": "Oats",
+      "nameAr": "انال ابمالليينات",
+      "slug": "oats",
+      "description": "Rolled oats for breakfast.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "groceries",
+      "tags": [
+        "oats",
+        "breakfast",
+        "healthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p016",
+      "name": "Wheat Flour",
+      "nameAr": "انال ابمالليينات",
+      "slug": "wheat-flour",
+      "description": "All-purpose wheat flour.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "kg",
+      "weight": 2,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "flour",
+        "wheat",
+        "baking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=16"
+        }
+      ]
+    },
+    {
+      "id": "p017",
+      "name": "Moringa Powder",
+      "nameAr": "انال ابمالليينات",
+      "slug": "moringa-powder",
+      "description": "Organic moringa leaf powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 150,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "groceries",
+      "tags": [
+        "moringa",
+        "superfood",
+        "organic"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=17"
+        }
+      ]
+    },
+    {
+      "id": "p018",
+      "name": "Bananas",
+      "nameAr": "انال ابمالليينات",
+      "slug": "bananas",
+      "description": "Fresh ripe bananas.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "banana",
+        "fresh",
+        "potassium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p019",
+      "name": "Mangoes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "mangoes",
+      "description": "Sweet juicy mangoes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 80,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "mango",
+        "sweet",
+        "tropical"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=2"
+        }
+      ],
+      "salePrice": 70
+    },
+    {
+      "id": "p020",
+      "name": "Papaya",
+      "nameAr": "انال ابمالليينات",
+      "slug": "papaya",
+      "description": "Ripe papaya fruit.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "papaya",
+        "tropical",
+        "digestive"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p021",
+      "name": "Pineapple",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pineapple",
+      "description": "Fresh pineapple.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "pc",
+      "weight": 1.5,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "pineapple",
+        "tropical",
+        "juicy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p022",
+      "name": "Avocado",
+      "nameAr": "انال ابمالليينات",
+      "slug": "avocado",
+      "description": "Creamy ripe avocados.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "avocado",
+        "healthy",
+        "fat"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p023",
+      "name": "Oranges",
+      "nameAr": "انال ابمالليينات",
+      "slug": "oranges",
+      "description": "Sweet navel oranges.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "orange",
+        "citrus",
+        "vitamin-c"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p024",
+      "name": "Watermelon",
+      "nameAr": "انال ابمالليينات",
+      "slug": "watermelon",
+      "description": "Large sweet watermelon.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "pc",
+      "weight": 5,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "watermelon",
+        "summer",
+        "hydrating"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=7"
+        }
+      ],
+      "salePrice": 100
+    },
+    {
+      "id": "p025",
+      "name": "Apples",
+      "nameAr": "انال ابمالليينات",
+      "slug": "apples",
+      "description": "Crisp red apples.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "apple",
+        "fresh",
+        "crisp"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p026",
+      "name": "Grapes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "grapes",
+      "description": "Sweet seedless grapes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 160,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "fruits",
+      "tags": [
+        "grape",
+        "sweet",
+        "seedless"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p027",
+      "name": "Guava",
+      "nameAr": "انال ابمالليينات",
+      "slug": "guava",
+      "description": "Fragrant tropical guava.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "guava",
+        "tropical",
+        "vitamin-c"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p028",
+      "name": "Lemons",
+      "nameAr": "انال ابمالليينات",
+      "slug": "lemons",
+      "description": "Fresh sour lemons.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "lemon",
+        "citrus",
+        "sour"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p029",
+      "name": "Pomegranate",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pomegranate",
+      "description": "Juicy red pomegranate.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "pomegranate",
+        "antioxidant",
+        "juicy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p030",
+      "name": "Strawberries",
+      "nameAr": "انال ابمالليينات",
+      "slug": "strawberries",
+      "description": "Fresh red strawberries.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 50,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "fruits",
+      "tags": [
+        "strawberry",
+        "berry",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=13"
+        }
+      ],
+      "salePrice": 160
+    },
+    {
+      "id": "p141",
+      "name": "Papayas",
+      "nameAr": "انال ابمالليينات",
+      "slug": "papayas",
+      "description": "Large ripe papayas.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "papaya",
+        "ripe",
+        "tropical"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p142",
+      "name": "Peaches",
+      "nameAr": "انال ابمالليينات",
+      "slug": "peaches",
+      "description": "Sweet juicy peaches.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "fruits",
+      "tags": [
+        "peach",
+        "sweet",
+        "juicy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p143",
+      "name": "Dates",
+      "nameAr": "انال ابمالليينات",
+      "slug": "dates",
+      "description": "Premium Ethiopian dates.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 150,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "dates",
+        "sweet",
+        "energy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=16"
+        }
+      ]
+    },
+    {
+      "id": "p144",
+      "name": "Figs",
+      "nameAr": "انال ابمالليينات",
+      "slug": "figs",
+      "description": "Fresh figs.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "fruits",
+      "tags": [
+        "fig",
+        "fresh",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&random=17"
+        }
+      ],
+      "salePrice": 98
+    },
+    {
+      "id": "p031",
+      "name": "Tomatoes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "tomatoes",
+      "description": "Ripe red tomatoes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "tomato",
+        "fresh",
+        "salad"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p032",
+      "name": "Onions",
+      "nameAr": "انال ابمالليينات",
+      "slug": "onions",
+      "description": "Red onions for cooking.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "onion",
+        "cooking",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=2"
+        }
+      ]
+    },
+    {
+      "id": "p033",
+      "name": "Potatoes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "potatoes",
+      "description": "Fresh potatoes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 30,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 280,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "potato",
+        "staple",
+        "versatile"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p034",
+      "name": "Carrots",
+      "nameAr": "انال ابمالليينات",
+      "slug": "carrots",
+      "description": "Fresh orange carrots.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 25,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 220,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "carrot",
+        "orange",
+        "crunchy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p035",
+      "name": "Cabbage",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cabbage",
+      "description": "Green cabbage head.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 30,
+      "unit": "pc",
+      "weight": 1,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "cabbage",
+        "green",
+        "leafy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p036",
+      "name": "Green Beans",
+      "nameAr": "انال ابمالليينات",
+      "slug": "green-beans",
+      "description": "Fresh green beans.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "beans",
+        "green",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=6"
+        }
+      ],
+      "salePrice": 35
+    },
+    {
+      "id": "p037",
+      "name": "Spinach",
+      "nameAr": "انال ابمالليينات",
+      "slug": "spinach",
+      "description": "Fresh spinach leaves.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "bunch",
+      "weight": 0.5,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "spinach",
+        "leafy",
+        "iron"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p038",
+      "name": "Garlic",
+      "nameAr": "انال ابمالليينات",
+      "slug": "garlic",
+      "description": "Fresh garlic bulbs.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 80,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "garlic",
+        "aromatic",
+        "cooking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p039",
+      "name": "Ginger",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ginger",
+      "description": "Fresh ginger root.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 160,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "ginger",
+        "spice",
+        "root"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p040",
+      "name": "Beetroot",
+      "nameAr": "انال ابمالليينات",
+      "slug": "beetroot",
+      "description": "Fresh beetroot.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "vegetables",
+      "tags": [
+        "beetroot",
+        "root",
+        "earthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p041",
+      "name": "Green Peppers",
+      "nameAr": "انال ابمالليينات",
+      "slug": "green-peppers",
+      "description": "Fresh green bell peppers.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "pepper",
+        "green",
+        "crunchy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p042",
+      "name": "Lettuce",
+      "nameAr": "انال ابمالليينات",
+      "slug": "lettuce",
+      "description": "Crisp green lettuce.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 30,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 170,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "lettuce",
+        "salad",
+        "green"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=12"
+        }
+      ],
+      "salePrice": 25
+    },
+    {
+      "id": "p043",
+      "name": "Eggplant",
+      "nameAr": "انال ابمالليينات",
+      "slug": "eggplant",
+      "description": "Purple eggplants.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "eggplant",
+        "purple",
+        "cooking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p145",
+      "name": "Sweet Potatoes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sweet-potatoes",
+      "description": "Orange sweet potatoes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 160,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "sweet potato",
+        "orange",
+        "healthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p146",
+      "name": "Zucchini",
+      "nameAr": "انال ابمالليينات",
+      "slug": "zucchini",
+      "description": "Fresh green zucchini.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "vegetables",
+      "tags": [
+        "zucchini",
+        "green",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p147",
+      "name": "Cauliflower",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cauliflower",
+      "description": "Fresh cauliflower head.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "pc",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "cauliflower",
+        "white",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=16"
+        }
+      ]
+    },
+    {
+      "id": "p148",
+      "name": "Okra",
+      "nameAr": "انال ابمالليينات",
+      "slug": "okra",
+      "description": "Fresh green okra.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "vegetables",
+      "tags": [
+        "okra",
+        "green",
+        "slimy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400&random=17"
+        }
+      ]
+    },
+    {
+      "id": "p044",
+      "name": "Fresh Milk",
+      "nameAr": "انال ابمالليينات",
+      "slug": "fresh-milk",
+      "description": "Pasteurized fresh cow milk.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "milk",
+        "fresh",
+        "calcium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p045",
+      "name": "Ethiopian Cheese",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ethiopian-cheese",
+      "description": "Local fresh cheese (ayib).",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "cheese",
+        "local",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=2"
+        }
+      ]
+    },
+    {
+      "id": "p046",
+      "name": "Yogurt",
+      "nameAr": "انال ابمالليينات",
+      "slug": "yogurt",
+      "description": "Creamy natural yogurt.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "yogurt",
+        "probiotic",
+        "creamy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=3"
+        }
+      ],
+      "salePrice": 48
+    },
+    {
+      "id": "p047",
+      "name": "Butter",
+      "nameAr": "انال ابمالليينات",
+      "slug": "butter",
+      "description": "Pure creamy butter.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "butter",
+        "creamy",
+        "spread"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p048",
+      "name": "Eggs",
+      "nameAr": "انال ابمالليينات",
+      "slug": "eggs",
+      "description": "Farm fresh brown eggs.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "dozen",
+      "weight": 0.7,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "eggs",
+        "protein",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p049",
+      "name": "Cream",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cream",
+      "description": "Fresh cooking cream.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "dairy",
+      "tags": [
+        "cream",
+        "cooking",
+        "rich"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p050",
+      "name": "Labneh",
+      "nameAr": "انال ابمالليينات",
+      "slug": "labneh",
+      "description": "Strained yogurt cheese.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "labneh",
+        "yogurt",
+        "spread"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p051",
+      "name": "UHT Milk",
+      "nameAr": "انال ابمالليينات",
+      "slug": "uht-milk",
+      "description": "Long-life UHT milk.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "milk",
+        "UHT",
+        "long-life"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p052",
+      "name": "Cheese Spread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cheese-spread",
+      "description": "Creamy cheese spread.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "dairy",
+      "tags": [
+        "cheese",
+        "spread",
+        "snack"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p136",
+      "name": "Ethiopian Coffee",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ethiopian-coffee",
+      "description": "Premium Ethiopian coffee beans.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 400,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "coffee",
+        "ethiopian",
+        "premium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p137",
+      "name": "Injera Flour",
+      "nameAr": "انال ابمالليينات",
+      "slug": "injera-flour",
+      "description": "Pre-mixed injera flour.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 160,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "dairy",
+      "tags": [
+        "injera",
+        "flour",
+        "mix"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p138",
+      "name": "Kolo",
+      "nameAr": "انال ابمالليينات",
+      "slug": "kolo",
+      "description": "Roasted barley and chickpea snack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "kolo",
+        "snack",
+        "traditional"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p139",
+      "name": "Besobela",
+      "nameAr": "انال ابمالليينات",
+      "slug": "besobela",
+      "description": "Ethiopian basil spice.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "besobela",
+        "basil",
+        "spice"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p140",
+      "name": "Korerima",
+      "nameAr": "انال ابمالليينات",
+      "slug": "korerima",
+      "description": "Ethiopian cardamom spice.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "korerima",
+        "cardamom",
+        "spice"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=14"
+        }
+      ],
+      "salePrice": 115
+    },
+    {
+      "id": "p149",
+      "name": "Feta Cheese",
+      "nameAr": "انال ابمالليينات",
+      "slug": "feta-cheese",
+      "description": "Crumbly feta cheese.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 160,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "feta",
+        "cheese",
+        "crumbly"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p150",
+      "name": "Condensed Milk",
+      "nameAr": "انال ابمالليينات",
+      "slug": "condensed-milk",
+      "description": "Sweetened condensed milk.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "dairy",
+      "tags": [
+        "milk",
+        "condensed",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=16"
+        }
+      ],
+      "salePrice": 75
+    },
+    {
+      "id": "p151",
+      "name": "Sour Cream",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sour-cream",
+      "description": "Creamy sour cream.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "dairy",
+      "tags": [
+        "sour",
+        "cream",
+        "rich"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&random=17"
+        }
+      ]
+    },
+    {
+      "id": "p053",
+      "name": "Fresh Injera",
+      "nameAr": "انال ابمالليينات",
+      "slug": "fresh-injera",
+      "description": "Traditional sourdough flatbread.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "injera",
+        "traditional",
+        "staple"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p054",
+      "name": "Ambasha Bread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ambasha-bread",
+      "description": "Sweet Ethiopian celebration bread.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "pc",
+      "weight": 0.6,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "ambasha",
+        "bread",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=2"
+        }
+      ],
+      "salePrice": 80
+    },
+    {
+      "id": "p055",
+      "name": "Dabo Bread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "dabo-bread",
+      "description": "Traditional Ethiopian wheat bread.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "dabo",
+        "bread",
+        "wheat"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p056",
+      "name": "Croissants",
+      "nameAr": "انال ابمالليينات",
+      "slug": "croissants",
+      "description": "Buttery French croissants.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "pc",
+      "weight": 0.1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "bakery",
+      "tags": [
+        "croissant",
+        "pastry",
+        "buttery"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p057",
+      "name": "Cupcakes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cupcakes",
+      "description": "Assorted flavored cupcakes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "box",
+      "weight": 0.4,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "cupcake",
+        "sweet",
+        "dessert"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p058",
+      "name": "Cookies",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cookies",
+      "description": "Crunchy chocolate chip cookies.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "cookie",
+        "chocolate",
+        "snack"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p059",
+      "name": "Birthday Cake",
+      "nameAr": "انال ابمالليينات",
+      "slug": "birthday-cake",
+      "description": "Chocolate birthday cake.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 350,
+      "unit": "pc",
+      "weight": 1,
+      "stockQuantity": 30,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "cake",
+        "birthday",
+        "chocolate"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=7"
+        }
+      ],
+      "salePrice": 300
+    },
+    {
+      "id": "p060",
+      "name": "Donuts",
+      "nameAr": "انال ابمالليينات",
+      "slug": "donuts",
+      "description": "Glazed donuts pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "box",
+      "weight": 0.4,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "bakery",
+      "tags": [
+        "donut",
+        "glazed",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p061",
+      "name": "Sourdough Bread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sourdough-bread",
+      "description": "Rustic sourdough loaf.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "sourdough",
+        "bread",
+        "artisan"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p062",
+      "name": "Pizza Dough",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pizza-dough",
+      "description": "Ready-to-bake pizza dough.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "pc",
+      "weight": 0.4,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "bakery",
+      "tags": [
+        "pizza",
+        "dough",
+        "baking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p063",
+      "name": "Muffins",
+      "nameAr": "انال ابمالليينات",
+      "slug": "muffins",
+      "description": "Blueberry muffins.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "box",
+      "weight": 0.3,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "muffin",
+        "blueberry",
+        "breakfast"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p152",
+      "name": "Whole Wheat Bread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "whole-wheat-bread",
+      "description": "Healthy whole wheat bread.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "bread",
+        "whole wheat",
+        "healthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p153",
+      "name": "Brownies",
+      "nameAr": "انال ابمالليينات",
+      "slug": "brownies",
+      "description": "Chocolate fudge brownies.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "box",
+      "weight": 300,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "bakery",
+      "tags": [
+        "brownies",
+        "chocolate",
+        "fudge"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=13"
+        }
+      ],
+      "salePrice": 115
+    },
+    {
+      "id": "p154",
+      "name": "Pita Bread",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pita-bread",
+      "description": "Soft pita bread pockets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "pack",
+      "weight": 0.4,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "bakery",
+      "tags": [
+        "pita",
+        "bread",
+        "pocket"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p064",
+      "name": "Beef Cubes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "beef-cubes",
+      "description": "Fresh beef cubes for stewing.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 450,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "beef",
+        "cubes",
+        "stew"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p065",
+      "name": "Chicken Breast",
+      "nameAr": "انال ابمالليينات",
+      "slug": "chicken-breast",
+      "description": "Boneless chicken breast fillets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 320,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "chicken",
+        "breast",
+        "lean"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=2"
+        }
+      ],
+      "salePrice": 290
+    },
+    {
+      "id": "p066",
+      "name": "Lamb Chops",
+      "nameAr": "انال ابمالليينات",
+      "slug": "lamb-chops",
+      "description": "Tender lamb chops.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 520,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "lamb",
+        "chops",
+        "premium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p067",
+      "name": "Ground Beef",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ground-beef",
+      "description": "Lean ground beef.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 380,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "beef",
+        "ground",
+        "mince"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p068",
+      "name": "Whole Chicken",
+      "nameAr": "انال ابمالليينات",
+      "slug": "whole-chicken",
+      "description": "Fresh whole chicken.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 280,
+      "unit": "kg",
+      "weight": 1.5,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "chicken",
+        "whole",
+        "roast"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p069",
+      "name": "Goat Meat",
+      "nameAr": "انال ابمالليينات",
+      "slug": "goat-meat",
+      "description": "Fresh goat meat cuts.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 400,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "goat",
+        "meat",
+        "local"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p070",
+      "name": "Chicken Wings",
+      "nameAr": "انال ابمالليينات",
+      "slug": "chicken-wings",
+      "description": "Fresh chicken wings.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 220,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "chicken",
+        "wings",
+        "snack"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=7"
+        }
+      ],
+      "salePrice": 195
+    },
+    {
+      "id": "p071",
+      "name": "Beef Steak",
+      "nameAr": "انال ابمالليينات",
+      "slug": "beef-steak",
+      "description": "Premium beef steak cuts.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 550,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 50,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": true,
+      "categoryId": "meat",
+      "tags": [
+        "beef",
+        "steak",
+        "premium"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p072",
+      "name": "Liver",
+      "nameAr": "انال ابمالليينات",
+      "slug": "liver",
+      "description": "Fresh beef liver.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 250,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "liver",
+        "beef",
+        "iron"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p073",
+      "name": "Fish Tilapia",
+      "nameAr": "انال ابمالليينات",
+      "slug": "fish-tilapia",
+      "description": "Fresh tilapia fish.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 200,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "fish",
+        "tilapia",
+        "fresh"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p155",
+      "name": "Sausages",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sausages",
+      "description": "Beef sausages pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 200,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "sausage",
+        "beef",
+        "grill"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p156",
+      "name": "Turkey Breast",
+      "nameAr": "انال ابمالليينات",
+      "slug": "turkey-breast",
+      "description": "Sliced turkey breast.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 350,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "meat",
+      "tags": [
+        "turkey",
+        "breast",
+        "lean"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p157",
+      "name": "Minced Chicken",
+      "nameAr": "انال ابمالليينات",
+      "slug": "minced-chicken",
+      "description": "Lean minced chicken.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 240,
+      "unit": "kg",
+      "weight": 1,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "meat",
+      "tags": [
+        "chicken",
+        "minced",
+        "lean"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1604908176997-125f25cc2f9d?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p074",
+      "name": "Frozen Pizza",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-pizza",
+      "description": "Ready-to-bake frozen pizza.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "pc",
+      "weight": 0.5,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "pizza",
+        "frozen",
+        "quick"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=1"
+        }
+      ],
+      "salePrice": 160
+    },
+    {
+      "id": "p075",
+      "name": "Frozen Chicken Nuggets",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-chicken-nuggets",
+      "description": "Breaded chicken nuggets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 220,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "nuggets",
+        "chicken",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=2"
+        }
+      ]
+    },
+    {
+      "id": "p076",
+      "name": "Frozen Peas",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-peas",
+      "description": "Frozen green peas.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "peas",
+        "green",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p077",
+      "name": "Frozen French Fries",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-french-fries",
+      "description": "Pre-cut frozen french fries.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "g",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "fries",
+        "potato",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p078",
+      "name": "Frozen Fish Fillets",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-fish-fillets",
+      "description": "Frozen white fish fillets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 280,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "fish",
+        "fillet",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p079",
+      "name": "Frozen Sambusa",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-sambusa",
+      "description": "Ready-to-fry frozen sambusa.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "frozen",
+      "tags": [
+        "sambusa",
+        "snack",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p080",
+      "name": "Frozen Mixed Vegetables",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-mixed-vegetables",
+      "description": "Mixed frozen vegetables.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "vegetables",
+        "mixed",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=7"
+        }
+      ],
+      "salePrice": 88
+    },
+    {
+      "id": "p081",
+      "name": "Frozen Berries",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-berries",
+      "description": "Mixed frozen berries.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 250,
+      "unit": "g",
+      "weight": 300,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "frozen",
+      "tags": [
+        "berries",
+        "mixed",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p082",
+      "name": "Frozen Dough",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-dough",
+      "description": "Frozen pastry dough.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "dough",
+        "pastry",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p083",
+      "name": "Frozen Shrimp",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-shrimp",
+      "description": "Peeled frozen shrimp.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 380,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 50,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "shrimp",
+        "seafood",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p158",
+      "name": "Frozen Meatballs",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-meatballs",
+      "description": "Ready-to-cook frozen meatballs.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 260,
+      "unit": "g",
+      "weight": 500,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "meatballs",
+        "frozen",
+        "quick"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=11"
+        }
+      ],
+      "salePrice": 230
+    },
+    {
+      "id": "p159",
+      "name": "Frozen Spring Rolls",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-spring-rolls",
+      "description": "Vegetable spring rolls.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "frozen",
+      "tags": [
+        "spring rolls",
+        "vegetable",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p160",
+      "name": "Frozen Waffles",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-waffles",
+      "description": "Frozen breakfast waffles.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "g",
+      "weight": 300,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "waffles",
+        "breakfast",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p161",
+      "name": "Frozen Dumplings",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-dumplings",
+      "description": "Frozen meat dumplings.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 170,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "frozen",
+      "tags": [
+        "dumplings",
+        "meat",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p162",
+      "name": "Frozen Spinach",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-spinach",
+      "description": "Frozen chopped spinach.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "spinach",
+        "frozen",
+        "chopped"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p163",
+      "name": "Frozen Corn",
+      "nameAr": "انال ابمالليينات",
+      "slug": "frozen-corn",
+      "description": "Frozen sweet corn kernels.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 80,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "frozen",
+      "tags": [
+        "corn",
+        "sweet",
+        "frozen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&random=16"
+        }
+      ],
+      "salePrice": 70
+    },
+    {
+      "id": "p084",
+      "name": "Coca-Cola",
+      "nameAr": "انال ابمالليينات",
+      "slug": "coca-cola",
+      "description": "Classic Coca-Cola soft drink.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "cola",
+        "soda",
+        "classic"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p085",
+      "name": "Sprite",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sprite",
+      "description": "Lemon-lime Sprite soda.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 280,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "sprite",
+        "soda",
+        "lemon"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=2"
+        }
+      ]
+    },
+    {
+      "id": "p086",
+      "name": "Orange Juice",
+      "nameAr": "انال ابمالليينات",
+      "slug": "orange-juice",
+      "description": "100% natural orange juice.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "juice",
+        "orange",
+        "natural"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=3"
+        }
+      ],
+      "salePrice": 75
+    },
+    {
+      "id": "p087",
+      "name": "Bottled Water",
+      "nameAr": "انال ابمالليينات",
+      "slug": "bottled-water",
+      "description": "Pure mineral water.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 20,
+      "unit": "L",
+      "weight": 1.5,
+      "stockQuantity": 500,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "water",
+        "mineral",
+        "pure"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p088",
+      "name": "Mango Juice",
+      "nameAr": "انال ابمالليينات",
+      "slug": "mango-juice",
+      "description": "Sweet mango nectar.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "beverages",
+      "tags": [
+        "juice",
+        "mango",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p089",
+      "name": "Energy Drink",
+      "nameAr": "انال ابمالليينات",
+      "slug": "energy-drink",
+      "description": "Caffeinated energy drink.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "ml",
+      "weight": 250,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "energy",
+        "caffeine",
+        "boost"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p090",
+      "name": "Green Tea",
+      "nameAr": "انال ابمالليينات",
+      "slug": "green-tea",
+      "description": "Premium green tea bags.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "box",
+      "weight": 100,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "tea",
+        "green",
+        "antioxidant"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p091",
+      "name": "Black Tea",
+      "nameAr": "انال ابمالليينات",
+      "slug": "black-tea",
+      "description": "Ethiopian black tea.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "box",
+      "weight": 100,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "tea",
+        "black",
+        "traditional"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=8"
+        }
+      ],
+      "salePrice": 88
+    },
+    {
+      "id": "p092",
+      "name": "Sparkling Water",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sparkling-water",
+      "description": "Carbonated mineral water.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "beverages",
+      "tags": [
+        "water",
+        "sparkling",
+        "refreshing"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p093",
+      "name": "Coffee Drink",
+      "nameAr": "انال ابمالليينات",
+      "slug": "coffee-drink",
+      "description": "Ready-to-drink iced coffee.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "ml",
+      "weight": 250,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "coffee",
+        "iced",
+        "ready"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p094",
+      "name": "Smoothie Mix",
+      "nameAr": "انال ابمالليينات",
+      "slug": "smoothie-mix",
+      "description": "Frozen smoothie fruit mix.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 150,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "beverages",
+      "tags": [
+        "smoothie",
+        "fruit",
+        "healthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p164",
+      "name": "Fanta",
+      "nameAr": "انال ابمالليينات",
+      "slug": "fanta",
+      "description": "Orange flavored soda.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "fanta",
+        "orange",
+        "soda"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p165",
+      "name": "Apple Juice",
+      "nameAr": "انال ابمالليينات",
+      "slug": "apple-juice",
+      "description": "Natural apple juice.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 80,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "juice",
+        "apple",
+        "natural"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p166",
+      "name": "Lemonade",
+      "nameAr": "انال ابمالليينات",
+      "slug": "lemonade",
+      "description": "Fresh lemonade drink.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "beverages",
+      "tags": [
+        "lemonade",
+        "fresh",
+        "citrus"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=14"
+        }
+      ],
+      "salePrice": 42
+    },
+    {
+      "id": "p167",
+      "name": "Hot Chocolate",
+      "nameAr": "انال ابمالليينات",
+      "slug": "hot-chocolate",
+      "description": "Instant hot chocolate powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "hot chocolate",
+        "cocoa",
+        "warm"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=15"
+        }
+      ]
+    },
+    {
+      "id": "p183",
+      "name": "Herbal Tea",
+      "nameAr": "انال ابمالليينات",
+      "slug": "herbal-tea",
+      "description": "Caffeine-free herbal tea blend.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "box",
+      "weight": 100,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "beverages",
+      "tags": [
+        "herbal",
+        "tea",
+        "caffeine-free"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=16"
+        }
+      ],
+      "salePrice": 82
+    },
+    {
+      "id": "p184",
+      "name": "Tonic Water",
+      "nameAr": "انال ابمالليينات",
+      "slug": "tonic-water",
+      "description": "Bitter tonic water.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "beverages",
+      "tags": [
+        "tonic",
+        "water",
+        "bitter"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&random=17"
+        }
+      ]
+    },
+    {
+      "id": "p095",
+      "name": "Shampoo",
+      "nameAr": "انال ابمالليينات",
+      "slug": "shampoo",
+      "description": "Nourishing hair shampoo.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "ml",
+      "weight": 400,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "shampoo",
+        "hair",
+        "care"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p096",
+      "name": "Body Lotion",
+      "nameAr": "انال ابمالليينات",
+      "slug": "body-lotion",
+      "description": "Moisturizing body lotion.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "ml",
+      "weight": 300,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "lotion",
+        "body",
+        "moisture"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=2"
+        }
+      ],
+      "salePrice": 98
+    },
+    {
+      "id": "p097",
+      "name": "Toothpaste",
+      "nameAr": "انال ابمالليينات",
+      "slug": "toothpaste",
+      "description": "Fluoride toothpaste.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "toothpaste",
+        "oral",
+        "hygiene"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p098",
+      "name": "Soap Bar",
+      "nameAr": "انال ابمالليينات",
+      "slug": "soap-bar",
+      "description": "Gentle cleansing soap.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "soap",
+        "clean",
+        "hygiene"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p099",
+      "name": "Deodorant",
+      "nameAr": "انال ابمالليينات",
+      "slug": "deodorant",
+      "description": "Roll-on deodorant.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "ml",
+      "weight": 50,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "personal-care",
+      "tags": [
+        "deodorant",
+        "fresh",
+        "roll-on"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p100",
+      "name": "Face Cream",
+      "nameAr": "انال ابمالليينات",
+      "slug": "face-cream",
+      "description": "Hydrating face cream.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "ml",
+      "weight": 50,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "face",
+        "cream",
+        "hydrating"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p101",
+      "name": "Hand Sanitizer",
+      "nameAr": "انال ابمالليينات",
+      "slug": "hand-sanitizer",
+      "description": "Alcohol-based hand sanitizer.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "ml",
+      "weight": 100,
+      "stockQuantity": 220,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "sanitizer",
+        "hand",
+        "hygiene"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p102",
+      "name": "Hair Oil",
+      "nameAr": "انال ابمالليينات",
+      "slug": "hair-oil",
+      "description": "Nourishing hair oil.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "ml",
+      "weight": 100,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "personal-care",
+      "tags": [
+        "hair",
+        "oil",
+        "nourish"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p103",
+      "name": "Razor Blades",
+      "nameAr": "انال ابمالليينات",
+      "slug": "razor-blades",
+      "description": "Disposable razor blades.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "pc",
+      "weight": 5,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "razor",
+        "shave",
+        "blades"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p104",
+      "name": "Sunscreen",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sunscreen",
+      "description": "SPF 50 sunscreen lotion.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 220,
+      "unit": "ml",
+      "weight": 100,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "sunscreen",
+        "SPF",
+        "protection"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=10"
+        }
+      ],
+      "salePrice": 195
+    },
+    {
+      "id": "p168",
+      "name": "Conditioner",
+      "nameAr": "انال ابمالليينات",
+      "slug": "conditioner",
+      "description": "Smoothing hair conditioner.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 125,
+      "unit": "ml",
+      "weight": 300,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "conditioner",
+        "hair",
+        "smooth"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p169",
+      "name": "Body Wash",
+      "nameAr": "انال ابمالليينات",
+      "slug": "body-wash",
+      "description": "Refreshing body wash gel.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "ml",
+      "weight": 400,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "personal-care",
+      "tags": [
+        "body wash",
+        "gel",
+        "refreshing"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p170",
+      "name": "Lip Balm",
+      "nameAr": "انال ابمالليينات",
+      "slug": "lip-balm",
+      "description": "Moisturizing lip balm.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "pc",
+      "weight": 10,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "lip balm",
+        "moisture",
+        "care"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p171",
+      "name": "Wet Wipes",
+      "nameAr": "انال ابمالليينات",
+      "slug": "wet-wipes",
+      "description": "Gentle baby wet wipes.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "pack",
+      "weight": 200,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "wipes",
+        "wet",
+        "baby"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p172",
+      "name": "Shaving Cream",
+      "nameAr": "انال ابمالليينات",
+      "slug": "shaving-cream",
+      "description": "Smooth shaving cream.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "ml",
+      "weight": 150,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "personal-care",
+      "tags": [
+        "shaving",
+        "cream",
+        "smooth"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&random=15"
+        }
+      ],
+      "salePrice": 78
+    },
+    {
+      "id": "p105",
+      "name": "Dish Soap",
+      "nameAr": "انال ابمالليينات",
+      "slug": "dish-soap",
+      "description": "Lemon dishwashing liquid.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "ml",
+      "weight": 500,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "dish",
+        "soap",
+        "lemon"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p106",
+      "name": "Laundry Detergent",
+      "nameAr": "انال ابمالليينات",
+      "slug": "laundry-detergent",
+      "description": "Powder laundry detergent.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "kg",
+      "weight": 2,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "laundry",
+        "detergent",
+        "powder"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=2"
+        }
+      ],
+      "salePrice": 108
+    },
+    {
+      "id": "p107",
+      "name": "Floor Cleaner",
+      "nameAr": "انال ابمالليينات",
+      "slug": "floor-cleaner",
+      "description": "Multi-surface floor cleaner.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "floor",
+        "cleaner",
+        "multi"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p108",
+      "name": "Bleach",
+      "nameAr": "انال ابمالليينات",
+      "slug": "bleach",
+      "description": "Household bleach cleaner.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "bleach",
+        "disinfectant",
+        "clean"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p109",
+      "name": "Toilet Paper",
+      "nameAr": "انال ابمالليينات",
+      "slug": "toilet-paper",
+      "description": "Soft toilet paper rolls.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "pack",
+      "weight": 500,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "toilet",
+        "paper",
+        "hygiene"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p110",
+      "name": "Glass Cleaner",
+      "nameAr": "انال ابمالليينات",
+      "slug": "glass-cleaner",
+      "description": "Streak-free glass cleaner.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "ml",
+      "weight": 500,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "cleaning",
+      "tags": [
+        "glass",
+        "cleaner",
+        "streak-free"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p111",
+      "name": "Air Freshener",
+      "nameAr": "انال ابمالليينات",
+      "slug": "air-freshener",
+      "description": "Lavender air freshener spray.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "ml",
+      "weight": 300,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "air",
+        "freshener",
+        "lavender"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p112",
+      "name": "Trash Bags",
+      "nameAr": "انال ابمالليينات",
+      "slug": "trash-bags",
+      "description": "Heavy-duty trash bags.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "pack",
+      "weight": 300,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "trash",
+        "bags",
+        "heavy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p113",
+      "name": "Sponge Scrub",
+      "nameAr": "انال ابمالليينات",
+      "slug": "sponge-scrub",
+      "description": "Kitchen sponge scrubbers.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 30,
+      "unit": "pack",
+      "weight": 100,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "sponge",
+        "scrub",
+        "kitchen"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p114",
+      "name": "Fabric Softener",
+      "nameAr": "انال ابمالليينات",
+      "slug": "fabric-softener",
+      "description": "Lavender fabric softener.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 100,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "cleaning",
+      "tags": [
+        "fabric",
+        "softener",
+        "lavender"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p173",
+      "name": "All-Purpose Cleaner",
+      "nameAr": "انال ابمالليينات",
+      "slug": "all-purpose-cleaner",
+      "description": "Multi-purpose surface cleaner.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "cleaning",
+      "tags": [
+        "all-purpose",
+        "cleaner",
+        "surface"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p174",
+      "name": "Insect Spray",
+      "nameAr": "انال ابمالليينات",
+      "slug": "insect-spray",
+      "description": "Household insect repellent spray.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 130,
+      "unit": "ml",
+      "weight": 300,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "insect",
+        "spray",
+        "repellent"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p175",
+      "name": "Paper Towels",
+      "nameAr": "انال ابمالليينات",
+      "slug": "paper-towels",
+      "description": "Absorbent kitchen paper towels.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "pack",
+      "weight": 400,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "cleaning",
+      "tags": [
+        "paper towels",
+        "kitchen",
+        "absorbent"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p115",
+      "name": "Potato Chips",
+      "nameAr": "انال ابمالليينات",
+      "slug": "potato-chips",
+      "description": "Crispy salted potato chips.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 45,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "chips",
+        "potato",
+        "crispy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p116",
+      "name": "Chocolate Bar",
+      "nameAr": "انال ابمالليينات",
+      "slug": "chocolate-bar",
+      "description": "Milk chocolate bar.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "chocolate",
+        "milk",
+        "sweet"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=2"
+        }
+      ],
+      "salePrice": 48
+    },
+    {
+      "id": "p117",
+      "name": "Biscuits",
+      "nameAr": "انال ابمالليينات",
+      "slug": "biscuits",
+      "description": "Butter biscuits pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "biscuit",
+        "butter",
+        "crunchy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p118",
+      "name": "Popcorn",
+      "nameAr": "انال ابمالليينات",
+      "slug": "popcorn",
+      "description": "Microwave popcorn.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 220,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "popcorn",
+        "microwave",
+        "movie"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p119",
+      "name": "Nuts Mix",
+      "nameAr": "انال ابمالليينات",
+      "slug": "nuts-mix",
+      "description": "Mixed roasted nuts.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "g",
+      "weight": 250,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "nuts",
+        "mixed",
+        "roasted"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p120",
+      "name": "Candy",
+      "nameAr": "انال ابمالليينات",
+      "slug": "candy",
+      "description": "Assorted fruit candies.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "candy",
+        "sweet",
+        "fruit"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p121",
+      "name": "Energy Bar",
+      "nameAr": "انال ابمالليينات",
+      "slug": "energy-bar",
+      "description": "Protein energy bar.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "snacks",
+      "tags": [
+        "energy",
+        "bar",
+        "protein"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=7"
+        }
+      ],
+      "salePrice": 62
+    },
+    {
+      "id": "p122",
+      "name": "Dried Fruit",
+      "nameAr": "انال ابمالليينات",
+      "slug": "dried-fruit",
+      "description": "Mixed dried fruit pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "dried",
+        "fruit",
+        "healthy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=8"
+        }
+      ]
+    },
+    {
+      "id": "p123",
+      "name": "Seeds",
+      "nameAr": "انال ابمالليينات",
+      "slug": "seeds",
+      "description": "Roasted sunflower seeds.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 170,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "seeds",
+        "sunflower",
+        "roasted"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p124",
+      "name": "Crackers",
+      "nameAr": "انال ابمالليينات",
+      "slug": "crackers",
+      "description": "Salty crackers pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "snacks",
+      "tags": [
+        "crackers",
+        "salty",
+        "snack"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p125",
+      "name": "Jelly Beans",
+      "nameAr": "انال ابمالليينات",
+      "slug": "jelly-beans",
+      "description": "Colorful jelly beans.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "jelly",
+        "beans",
+        "colorful"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p176",
+      "name": "Pretzels",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pretzels",
+      "description": "Salty baked pretzels.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "g",
+      "weight": 150,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "snacks",
+      "tags": [
+        "pretzels",
+        "salty",
+        "baked"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=12"
+        }
+      ]
+    },
+    {
+      "id": "p177",
+      "name": "Granola Bars",
+      "nameAr": "انال ابمالليينات",
+      "slug": "granola-bars",
+      "description": "Healthy granola bars.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 80,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "granola",
+        "healthy",
+        "bars"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=13"
+        }
+      ],
+      "salePrice": 70
+    },
+    {
+      "id": "p178",
+      "name": "Cheese Puffs",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cheese-puffs",
+      "description": "Cheese flavored puffs.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "snacks",
+      "tags": [
+        "cheese",
+        "puffs",
+        "crunchy"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p126",
+      "name": "Paracetamol",
+      "nameAr": "انال ابمالليينات",
+      "slug": "paracetamol",
+      "description": "Pain relief tablets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "box",
+      "weight": 50,
+      "stockQuantity": 200,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "paracetamol",
+        "pain",
+        "relief"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=1"
+        }
+      ]
+    },
+    {
+      "id": "p127",
+      "name": "Vitamin C",
+      "nameAr": "انال ابمالليينات",
+      "slug": "vitamin-c",
+      "description": "Vitamin C supplement tablets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "box",
+      "weight": 50,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "vitamin",
+        "C",
+        "immune"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=2"
+        }
+      ],
+      "salePrice": 85
+    },
+    {
+      "id": "p128",
+      "name": "Cough Syrup",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cough-syrup",
+      "description": "Honey lemon cough syrup.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "ml",
+      "weight": 100,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "cough",
+        "syrup",
+        "honey"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=3"
+        }
+      ]
+    },
+    {
+      "id": "p129",
+      "name": "Bandages",
+      "nameAr": "انال ابمالليينات",
+      "slug": "bandages",
+      "description": "Adhesive bandage pack.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "box",
+      "weight": 50,
+      "stockQuantity": 250,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "bandage",
+        "first-aid",
+        "wound"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=4"
+        }
+      ]
+    },
+    {
+      "id": "p130",
+      "name": "Antiseptic",
+      "nameAr": "انال ابمالليينات",
+      "slug": "antiseptic",
+      "description": "Antiseptic liquid for wounds.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "ml",
+      "weight": 100,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "antiseptic",
+        "wound",
+        "clean"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=5"
+        }
+      ]
+    },
+    {
+      "id": "p131",
+      "name": "Thermometer",
+      "nameAr": "انال ابمالليينات",
+      "slug": "thermometer",
+      "description": "Digital thermometer.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 180,
+      "unit": "pc",
+      "weight": 100,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "thermometer",
+        "digital",
+        "fever"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=6"
+        }
+      ]
+    },
+    {
+      "id": "p132",
+      "name": "Antihistamine",
+      "nameAr": "انال ابمالليينات",
+      "slug": "antihistamine",
+      "description": "Allergy relief tablets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "box",
+      "weight": 50,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "pharmacy",
+      "tags": [
+        "antihistamine",
+        "allergy",
+        "relief"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=7"
+        }
+      ]
+    },
+    {
+      "id": "p133",
+      "name": "Multivitamin",
+      "nameAr": "انال ابمالليينات",
+      "slug": "multivitamin",
+      "description": "Daily multivitamin tablets.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 150,
+      "unit": "box",
+      "weight": 100,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "multivitamin",
+        "daily",
+        "health"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=8"
+        }
+      ],
+      "salePrice": 135
+    },
+    {
+      "id": "p134",
+      "name": "Oral Rehydration",
+      "nameAr": "انال ابمالليينات",
+      "slug": "oral-rehydration",
+      "description": "Oral rehydration salts.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 35,
+      "unit": "sachet",
+      "weight": 20,
+      "stockQuantity": 300,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "rehydration",
+        "oral",
+        "salts"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=9"
+        }
+      ]
+    },
+    {
+      "id": "p135",
+      "name": "Eye Drops",
+      "nameAr": "انال ابمالليينات",
+      "slug": "eye-drops",
+      "description": "Lubricating eye drops.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "ml",
+      "weight": 10,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "eye",
+        "drops",
+        "lubricating"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=10"
+        }
+      ]
+    },
+    {
+      "id": "p179",
+      "name": "Pain Relief Gel",
+      "nameAr": "انال ابمالليينات",
+      "slug": "pain-relief-gel",
+      "description": "Topical pain relief gel.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 140,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "pharmacy",
+      "tags": [
+        "pain relief",
+        "gel",
+        "topical"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=11"
+        }
+      ]
+    },
+    {
+      "id": "p180",
+      "name": "First Aid Kit",
+      "nameAr": "انال ابمالليينات",
+      "slug": "first-aid-kit",
+      "description": "Compact first aid kit.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 250,
+      "unit": "pc",
+      "weight": 500,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "first aid",
+        "kit",
+        "emergency"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=12"
+        }
+      ],
+      "salePrice": 220
+    },
+    {
+      "id": "p181",
+      "name": "Probiotic Supplement",
+      "nameAr": "انال ابمالليينات",
+      "slug": "probiotic-supplement",
+      "description": "Digestive health probiotic capsules.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 200,
+      "unit": "box",
+      "weight": 100,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "categoryId": "pharmacy",
+      "tags": [
+        "probiotic",
+        "digestive",
+        "health"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=13"
+        }
+      ]
+    },
+    {
+      "id": "p182",
+      "name": "Nasal Spray",
+      "nameAr": "انال ابمالليينات",
+      "slug": "nasal-spray",
+      "description": "Saline nasal spray.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "ml",
+      "weight": 30,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "pharmacy",
+      "tags": [
+        "nasal",
+        "spray",
+        "saline"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&random=14"
+        }
+      ]
+    },
+    {
+      "id": "p185",
+      "name": "Cinnamon",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cinnamon",
+      "description": "Ground cinnamon spice.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "cinnamon",
+        "spice",
+        "baking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=18"
+        }
+      ]
+    },
+    {
+      "id": "p186",
+      "name": "Turmeric",
+      "nameAr": "انال ابمالليينات",
+      "slug": "turmeric",
+      "description": "Ground turmeric powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 90,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "turmeric",
+        "spice",
+        "anti-inflammatory"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=19"
+        }
+      ]
+    },
+    {
+      "id": "p187",
+      "name": "Cumin",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cumin",
+      "description": "Whole cumin seeds.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 75,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 120,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "cumin",
+        "spice",
+        "seeds"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=20"
+        }
+      ]
+    },
+    {
+      "id": "p188",
+      "name": "Coriander",
+      "nameAr": "انال ابمالليينات",
+      "slug": "coriander",
+      "description": "Ground coriander powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "coriander",
+        "spice",
+        "ground"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=21"
+        }
+      ]
+    },
+    {
+      "id": "p189",
+      "name": "Black Pepper",
+      "nameAr": "انال ابمالليينات",
+      "slug": "black-pepper",
+      "description": "Whole black peppercorns.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 120,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "pepper",
+        "black",
+        "whole"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=22"
+        }
+      ]
+    },
+    {
+      "id": "p190",
+      "name": "Cloves",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cloves",
+      "description": "Whole dried cloves.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 150,
+      "unit": "g",
+      "weight": 50,
+      "stockQuantity": 70,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "cloves",
+        "spice",
+        "aromatic"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=23"
+        }
+      ]
+    },
+    {
+      "id": "p191",
+      "name": "Vanilla Extract",
+      "nameAr": "انال ابمالليينات",
+      "slug": "vanilla-extract",
+      "description": "Pure vanilla extract.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 200,
+      "unit": "ml",
+      "weight": 50,
+      "stockQuantity": 60,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "vanilla",
+        "extract",
+        "baking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=24"
+        }
+      ]
+    },
+    {
+      "id": "p192",
+      "name": "Baking Powder",
+      "nameAr": "انال ابمالليينات",
+      "slug": "baking-powder",
+      "description": "Double-acting baking powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 55,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 150,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "baking",
+        "powder",
+        "leavening"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=25"
+        }
+      ]
+    },
+    {
+      "id": "p193",
+      "name": "Baking Soda",
+      "nameAr": "انال ابمالليينات",
+      "slug": "baking-soda",
+      "description": "Pure baking soda.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 40,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 180,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "baking",
+        "soda",
+        "cleaning"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=26"
+        }
+      ]
+    },
+    {
+      "id": "p194",
+      "name": "Yeast",
+      "nameAr": "انال ابمالليينات",
+      "slug": "yeast",
+      "description": "Active dry yeast.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 70,
+      "unit": "g",
+      "weight": 100,
+      "stockQuantity": 100,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "yeast",
+        "baking",
+        "rising"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=27"
+        }
+      ]
+    },
+    {
+      "id": "p195",
+      "name": "Cocoa Powder",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cocoa-powder",
+      "description": "Unsweetened cocoa powder.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 110,
+      "unit": "g",
+      "weight": 200,
+      "stockQuantity": 80,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "cocoa",
+        "chocolate",
+        "baking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=28"
+        }
+      ]
+    },
+    {
+      "id": "p196",
+      "name": "Cornstarch",
+      "nameAr": "انال ابمالليينات",
+      "slug": "cornstarch",
+      "description": "Thickening cornstarch.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 50,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 130,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "cornstarch",
+        "thickener",
+        "cooking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=29"
+        }
+      ]
+    },
+    {
+      "id": "p197",
+      "name": "Vinegar",
+      "nameAr": "انال ابمالليينات",
+      "slug": "vinegar",
+      "description": "White distilled vinegar.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 60,
+      "unit": "L",
+      "weight": 1,
+      "stockQuantity": 140,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "vinegar",
+        "white",
+        "cooking"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=30"
+        }
+      ]
+    },
+    {
+      "id": "p198",
+      "name": "Soy Sauce",
+      "nameAr": "انال ابمالليينات",
+      "slug": "soy-sauce",
+      "description": "Dark soy sauce.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 85,
+      "unit": "ml",
+      "weight": 500,
+      "stockQuantity": 90,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "soy",
+        "sauce",
+        "asian"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=31"
+        }
+      ]
+    },
+    {
+      "id": "p199",
+      "name": "Mayonnaise",
+      "nameAr": "انال ابمالليينات",
+      "slug": "mayonnaise",
+      "description": "Creamy mayonnaise.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 95,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 110,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "mayonnaise",
+        "creamy",
+        "spread"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=32"
+        }
+      ]
+    },
+    {
+      "id": "p200",
+      "name": "Ketchup",
+      "nameAr": "انال ابمالليينات",
+      "slug": "ketchup",
+      "description": "Tomato ketchup.",
+      "descriptionAr": "انال ابمالليينات",
+      "basePrice": 65,
+      "unit": "g",
+      "weight": 400,
+      "stockQuantity": 160,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": false,
+      "categoryId": "groceries",
+      "tags": [
+        "ketchup",
+        "tomato",
+        "condiment"
+      ],
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&random=33"
+        }
+      ]
+    }
+  ]
+}

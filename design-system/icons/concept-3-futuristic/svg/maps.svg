@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="f-mapsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#00FF88"/>
+<stop offset="100%" stop-color="#00D4FF"/>
+</linearGradient>
+<filter id="f-mapsGlow">
+<feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+<feMerge>
+<feMergeNode in="coloredBlur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" stroke="url(#f-mapsGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#f-mapsGlow)"/>
+<line x1="8" y1="2" x2="8" y2="18" stroke="url(#f-mapsGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-mapsGlow)"/>
+<line x1="16" y1="6" x2="16" y2="22" stroke="url(#f-mapsGrad)" stroke-width="1.5" stroke-linecap="round" filter="url(#f-mapsGlow)"/>
+</svg>

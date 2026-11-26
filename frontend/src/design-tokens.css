@@ -1,0 +1,365 @@
+/* ============================================
+   Skey Store - Complete Design Token System
+   Extracted from Reference Images
+   ============================================ */
+
+:root {
+
+/* ============================================
+   COLOR PALETTE - EXACT VALUES FROM REFERENCE
+   ============================================ */
+
+/* Primary Colors */
+--color-primary: #f97316;
+--color-primary-light: #fb923c;
+--color-primary-dark: #ea580c;
+--color-primary-50: #fff7ed;
+--color-primary-100: #ffedd5;
+--color-primary-200: #fed7aa;
+--color-primary-300: #fdba74;
+--color-primary-400: #fb923c;
+--color-primary-500: #f97316;
+--color-primary-600: #ea580c;
+--color-primary-700: #c2410c;
+--color-primary-800: #9a3412;
+--color-primary-900: #7c2d12;
+
+/* Secondary Colors (Blue accent from reference) */
+--color-secondary: #3b82f6;
+--color-secondary-light: #60a5fa;
+--color-secondary-dark: #2563eb;
+--color-secondary-50: #eff6ff;
+--color-secondary-100: #dbeafe;
+--color-secondary-200: #bfdbfe;
+--color-secondary-300: #93c5fd;
+--color-secondary-400: #60a5fa;
+--color-secondary-500: #3b82f6;
+--color-secondary-600: #2563eb;
+--color-secondary-700: #1d4ed8;
+--color-secondary-800: #1e40af;
+--color-secondary-900: #1e3a8a;
+
+/* Accent Colors */
+--color-accent: #f59e0b;
+--color-accent-light: #fbbf24;
+--color-accent-dark: #d97706;
+--color-accent-50: #fffbeb;
+--color-accent-100: #fef3c7;
+--color-accent-200: #fde68a;
+--color-accent-300: #fcd34d;
+--color-accent-400: #fbbf24;
+--color-accent-500: #f59e0b;
+--color-accent-600: #d97706;
+--color-accent-700: #b45309;
+--color-accent-800: #92400e;
+--color-accent-900: #78350f;
+
+/* Success Colors */
+--color-success: #22c55e;
+--color-success-light: #4ade80;
+--color-success-dark: #16a34a;
+--color-success-50: #f0fdf4;
+--color-success-100: #dcfce7;
+--color-success-200: #bbf7d0;
+--color-success-300: #86efac;
+--color-success-400: #4ade80;
+--color-success-500: #22c55e;
+--color-success-600: #16a34a;
+--color-success-700: #15803d;
+--color-success-800: #166534;
+--color-success-900: #14532d;
+
+/* Warning Colors */
+--color-warning: #f59e0b;
+--color-warning-light: #fbbf24;
+--color-warning-dark: #d97706;
+--color-warning-50: #fffbeb;
+--color-warning-100: #fef3c7;
+--color-warning-200: #fde68a;
+--color-warning-300: #fcd34d;
+--color-warning-400: #fbbf24;
+--color-warning-500: #f59e0b;
+--color-warning-600: #d97706;
+--color-warning-700: #b45309;
+--color-warning-800: #92400e;
+--color-warning-900: #78350f;
+
+/* Error/Danger Colors */
+--color-error: #ef4444;
+--color-error-light: #f87171;
+--color-error-dark: #dc2626;
+--color-error-50: #fef2f2;
+--color-error-100: #fee2e2;
+--color-error-200: #fecaca;
+--color-error-300: #fca5a5;
+--color-error-400: #f87171;
+--color-error-500: #ef4444;
+--color-error-600: #dc2626;
+--color-error-700: #b91c1c;
+--color-error-800: #991b1b;
+--color-error-900: #7f1d1d;
+
+/* ============================================
+   DARK THEME - ADMIN DASHBOARD
+   ============================================ */
+
+/* Background Colors */
+--dark-bg-base: #0f172a;
+--dark-bg-surface: #1e293b;
+--dark-bg-elevated: #334155;
+--dark-bg-card: #1e293b;
+--dark-bg-card-hover: #283548;
+--dark-bg-input: #334155;
+--dark-bg-overlay: rgba(0, 0, 0, 0.7);
+--dark-bg-tooltip: #1e293b;
+--dark-bg-modal: #1e293b;
+
+/* Text Colors */
+--dark-text-primary: #f1f5f9;
+--dark-text-secondary: #94a3b8;
+--dark-text-muted: #64748b;
+--dark-text-disabled: #475569;
+--dark-text-inverse: #0f172a;
+
+/* Border Colors */
+--dark-border-default: rgba(255, 255, 255, 0.06);
+--dark-border-hover: rgba(255, 255, 255, 0.12);
+--dark-border-active: rgba(249, 115, 22, 0.3);
+--dark-border-focus: rgba(249, 115, 22, 0.5);
+
+/* Shadow Colors */
+--dark-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+--dark-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+--dark-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.4);
+--dark-shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.5);
+--dark-shadow-primary: 0 4px 16px rgba(249, 115, 22, 0.3);
+--dark-shadow-primary-lg: 0 8px 32px rgba(249, 115, 22, 0.4);
+
+/* ============================================
+   LIGHT THEME - CUSTOMER APP
+   ============================================ */
+
+/* Background Colors */
+--light-bg-base: #f8fafc;
+--light-bg-surface: #ffffff;
+--light-bg-elevated: #f1f5f9;
+--light-bg-card: #ffffff;
+--light-bg-card-hover: #f8fafc;
+--light-bg-input: #f1f5f9;
+--light-bg-overlay: rgba(0, 0, 0, 0.5);
+--light-bg-tooltip: #1e293b;
+--light-bg-modal: #ffffff;
+--light-bg-hero: linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fff5eb 100%);
+
+/* Text Colors */
+--light-text-primary: #1e293b;
+--light-text-secondary: #64748b;
+--light-text-muted: #94a3b8;
+--light-text-disabled: #cbd5e1;
+--light-text-inverse: #ffffff;
+
+/* Border Colors */
+--light-border-default: rgba(0, 0, 0, 0.06);
+--light-border-hover: rgba(0, 0, 0, 0.12);
+--light-border-active: rgba(249, 115, 22, 0.2);
+--light-border-focus: rgba(249, 115, 22, 0.3);
+
+/* Shadow Colors */
+--light-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+--light-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+--light-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+--light-shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.15);
+--light-shadow-primary: 0 4px 16px rgba(249, 115, 22, 0.25);
+--light-shadow-primary-lg: 0 8px 32px rgba(249, 115, 22, 0.3);
+
+/* ============================================
+   GRADIENTS
+   ============================================ */
+--gradient-primary: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+--gradient-primary-horizontal: linear-gradient(90deg, #f97316 0%, #fb923c 100%);
+--gradient-primary-vertical: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+--gradient-primary-radial: radial-gradient(circle, #fb923c 0%, #f97316 100%);
+--gradient-dark-card: linear-gradient(145deg, #1e293b 0%, #283548 100%);
+--gradient-hero: linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fff5eb 100%);
+--gradient-plus: linear-gradient(135deg, #f0fdf4 0%, #fff7ed 100%);
+--gradient-delivery: linear-gradient(90deg, rgba(46,125,50,0.06) 0%, rgba(245,158,11,0.04) 100%);
+--gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+
+/* ============================================
+   SPACING SYSTEM
+   ============================================ */
+--space-0: 0;
+--space-1: 0.25rem;   /* 4px */
+--space-2: 0.5rem;    /* 8px */
+--space-3: 0.75rem;   /* 12px */
+--space-4: 1rem;      /* 16px */
+--space-5: 1.25rem;   /* 20px */
+--space-6: 1.5rem;    /* 24px */
+--space-8: 2rem;      /* 32px */
+--space-10: 2.5rem;   /* 40px */
+--space-12: 3rem;     /* 48px */
+--space-16: 4rem;     /* 64px */
+--space-20: 5rem;     /* 80px */
+--space-24: 6rem;     /* 96px */
+
+/* ============================================
+   BORDER RADIUS
+   ============================================ */
+--radius-none: 0;
+--radius-sm: 8px;
+--radius-md: 12px;
+--radius-lg: 16px;
+--radius-xl: 24px;
+--radius-2xl: 32px;
+--radius-full: 9999px;
+--radius-pill: 100px;
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+--font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+--font-arabic: 'Cairo', 'Segoe UI', -apple-system, sans-serif;
+--font-mono: 'SF Mono', 'Fira Code', monospace;
+
+--text-xs: 0.75rem;      /* 12px */
+--text-sm: 0.875rem;     /* 14px */
+--text-base: 1rem;       /* 16px */
+--text-lg: 1.125rem;     /* 18px */
+--text-xl: 1.25rem;      /* 20px */
+--text-2xl: 1.5rem;      /* 24px */
+--text-3xl: 1.875rem;    /* 30px */
+--text-4xl: 2.25rem;     /* 36px */
+--text-5xl: 3rem;        /* 48px */
+
+--font-normal: 400;
+--font-medium: 500;
+--font-semibold: 600;
+--font-bold: 700;
+--font-extrabold: 800;
+
+--leading-tight: 1.25;
+--leading-snug: 1.375;
+--leading-normal: 1.5;
+--leading-relaxed: 1.625;
+--leading-loose: 2;
+
+--tracking-tight: -0.025em;
+--tracking-normal: 0;
+--tracking-wide: 0.025em;
+
+/* ============================================
+   TRANSITIONS & ANIMATIONS
+   ============================================ */
+--transition-fast: 150ms ease;
+--transition-base: 200ms ease;
+--transition-slow: 300ms ease;
+--transition-bounce: 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+--ease-in: cubic-bezier(0.4, 0, 1, 1);
+--ease-out: cubic-bezier(0, 0, 0.2, 1);
+--ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+--ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+/* ============================================
+   Z-INDEX SCALE
+   ============================================ */
+--z-dropdown: 100;
+--z-sticky: 200;
+--z-drawer: 300;
+--z-modal: 400;
+--z-popover: 500;
+--z-tooltip: 600;
+--z-toast: 700;
+
+/* ============================================
+   COMPONENT TOKENS
+   ============================================ */
+
+/* Button Primary */
+--btn-primary-bg: var(--gradient-primary);
+--btn-primary-text: #ffffff;
+--btn-primary-hover-shadow: var(--shadow-primary);
+--btn-primary-active-transform: translateY(-1px);
+
+/* Button Secondary */
+--btn-secondary-bg: var(--color-primary-50);
+--btn-secondary-text: var(--color-primary);
+--btn-secondary-border: 1px solid var(--color-primary-200);
+--btn-secondary-hover-bg: var(--color-primary-100);
+
+/* Card */
+--card-bg: var(--light-bg-card);
+--card-border: 1px solid var(--light-border-default);
+--card-radius: var(--radius-lg);
+--card-shadow: var(--light-shadow-sm);
+--card-hover-shadow: var(--light-shadow-md);
+--card-hover-border: 1px solid var(--light-border-active);
+--card-padding: var(--space-6);
+
+/* Input */
+--input-bg: var(--light-bg-input);
+--input-border: 1px solid var(--light-border-default);
+--input-radius: var(--radius-lg);
+--input-focus-border: 1px solid var(--color-primary);
+--input-focus-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
+--input-padding: var(--space-3) var(--space-4);
+
+/* Badge */
+--badge-radius: var(--radius-pill);
+--badge-padding: 0.375rem 0.875rem;
+--badge-font-size: var(--text-xs);
+--badge-font-weight: var(--font-bold);
+
+/* Status Badge Colors */
+--badge-active-bg: rgba(34, 197, 94, 0.15);
+--badge-active-text: #22c55e;
+--badge-inactive-bg: rgba(148, 163, 184, 0.15);
+--badge-inactive-text: #94a3b8;
+--badge-pending-bg: rgba(245, 158, 11, 0.15);
+--badge-pending-text: #f59e0b;
+--badge-error-bg: rgba(239, 68, 68, 0.15);
+--badge-error-text: #ef4444;
+
+/* ============================================
+   ICON SYSTEM
+   ============================================ */
+--icon-size-sm: 1.25rem;   /* 20px */
+--icon-size-md: 1.5rem;    /* 24px */
+--icon-size-lg: 2rem;      /* 32px */
+--icon-size-xl: 2.5rem;    /* 40px */
+--icon-size-2xl: 3rem;     /* 48px */
+
+/* Icon Background Colors (for dark theme) */
+--icon-bg-primary: rgba(249, 115, 22, 0.15);
+--icon-bg-secondary: rgba(59, 130, 246, 0.15);
+--icon-bg-success: rgba(34, 197, 94, 0.15);
+--icon-bg-warning: rgba(245, 158, 11, 0.15);
+--icon-bg-error: rgba(239, 68, 68, 0.15);
+--icon-bg-info: rgba(6, 182, 212, 0.15);
+--icon-bg-default: rgba(255, 255, 255, 0.06);
+
+/* ============================================
+   LAYOUT TOKENS
+   ============================================ */
+--sidebar-width: 260px;
+--header-height: 64px;
+--container-max: 1400px;
+--container-padding: var(--space-6);
+
+/* ============================================
+   GLASS MORPHISM
+   ============================================ */
+--glass-bg: rgba(255, 255, 255, 0.08);
+--glass-border: 1px solid rgba(255, 255, 255, 0.1);
+--glass-blur: blur(20px);
+--glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+--scrollbar-width: 5px;
+--scrollbar-track: transparent;
+--scrollbar-thumb: #ddd;
+--scrollbar-thumb-hover: #bbb;
+--scrollbar-radius: 3px;
+}
