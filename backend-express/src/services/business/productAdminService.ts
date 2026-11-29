@@ -5,6 +5,7 @@ import { Brand } from '../../models/Brand';
 import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
 import logger from '../../config/logger';
 import { invalidatePattern } from '../skeyCache';
+import { assertLocalStockAuthority } from './inventoryPort';
 import slugify from 'slugify';
 
 const MAX_BULK_ITEMS = 500;
@@ -348,6 +349,9 @@ export class ProductAdminService {
   }
 
   async bulkStockUpdate(updates: BulkStockUpdateItem[]): Promise<{ results: BulkStockResult[] }> {
+    // Ownership guard: when Skey ERP is the inventory authority, the local
+    // admin stock update must not write a competing source of truth.
+    assertLocalStockAuthority();
     assertUpdatesArray(updates);
     assertNoDuplicates(updates);
 
@@ -441,6 +445,12 @@ export class ProductAdminService {
     const providedSlug = assertOptionalNonEmptyString(input?.slug, 'slug');
     const validated = this.validateOptionalProductFields(input as unknown as Record<string, unknown>);
 
+    // Stock ownership: initial stock is a local-truth write — refuse it when
+    // Skey ERP owns inventory.
+    if (validated.stockQuantity !== undefined) {
+      assertLocalStockAuthority();
+    }
+
     const productRepository = AppDataSource.getRepository(Product);
     const categoryRepository = AppDataSource.getRepository(Category);
 
@@ -494,6 +504,12 @@ export class ProductAdminService {
   async updateProduct(id: string, input: UpdateProductInput): Promise<Product> {
     const productId = assertUuid(id, 'Product id');
     const validated = this.validateOptionalProductFields((input ?? {}) as unknown as Record<string, unknown>, { partial: true });
+
+    // Stock ownership: stock edits are local-truth writes — refuse them when
+    // Skey ERP owns inventory.
+    if (validated.stockQuantity !== undefined) {
+      assertLocalStockAuthority();
+    }
 
     const productRepository = AppDataSource.getRepository(Product);
     const product = await productRepository.findOne({ where: { id: productId } });

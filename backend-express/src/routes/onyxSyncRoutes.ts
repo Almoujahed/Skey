@@ -5,6 +5,7 @@ import { productAdminService } from '../services/business/productAdminService';
 import type { CreateProductInput } from '../services/business/productAdminService';
 import { authenticate, requireAdmin } from '../middleware/auth';
 import { ValidationError } from '../utils/errors';
+import { assertLocalStockAuthority } from '../services/business/inventoryPort';
 
 /**
  * Onyx product sync adapter.
@@ -77,6 +78,12 @@ export const syncOnyxProduct = async (req: Request, res: Response, next: NextFun
     const mapped = mapOnyxPayload(raw);
     if (!mapped.sku) {
       throw new ValidationError('sku is required for Onyx product sync');
+    }
+
+    // Ownership guard: when Skey ERP is the inventory authority, Onyx must
+    // not write local stock as a competing source of truth.
+    if (mapped.stockQuantity !== undefined || mapped.lowStockThreshold !== undefined) {
+      assertLocalStockAuthority();
     }
 
     const existing = await AppDataSource.getRepository(Product).findOne({

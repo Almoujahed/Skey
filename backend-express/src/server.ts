@@ -124,6 +124,7 @@ import adminProductRoutes from './routes/adminProductRoutes';
 import warehouseRoutes from './routes/warehouseRoutes';
 import shippingRoutes from './routes/shippingRoutes';
 import onyxSyncRoutes from './routes/onyxSyncRoutes';
+import adminCategoryRoutes from './routes/adminCategoryRoutes';
 
 // Rate limiting: strict limiter for auth endpoints, general limiter for the rest of the API
 app.use(`${API_PREFIX}/auth`, authRateLimiter, authRoutes);
@@ -142,6 +143,7 @@ app.use(`${API_PREFIX}`, inventoryRoutes);
 app.use(`${API_PREFIX}/admin/orders`, adminOrderRoutes);
 app.use(`${API_PREFIX}/admin/dashboard`, adminDashboardRoutes);
 app.use(`${API_PREFIX}/admin/products`, adminProductRoutes);
+app.use(`${API_PREFIX}/admin/categories`, adminCategoryRoutes);
 app.use(`${API_PREFIX}/images`, imageRoutes);
 app.use(`${API_PREFIX}/warehouses`, warehouseRoutes);
 // Legacy alias: some existing clients call this resource "houses".

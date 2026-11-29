@@ -2,18 +2,16 @@ import { AppDataSource } from '../../config/database';
 import { Order } from '../../models/Order';
 import { OrderItem } from '../../models/OrderItem';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory';
+import { Product } from '../../models/Product';
 import { ProductVariant } from '../../models/ProductVariant';
 import { ShoppingCart } from '../../models/ShoppingCart';
 import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
 import { ValidationError, NotFoundError } from '../../utils/errors';
-import { productService } from './productService';
-import { inventoryService } from './inventoryService';
+import { deductStock, restoreStock, withStockLock, recordSale, voidSale } from './inventoryPort';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
-const orderHistoryRepo = () => AppDataSource.getRepository(OrderStatusHistory);
-const notificationRepo = () => AppDataSource.getRepository(Notification);
 
 // The embedded order.user relation is the full User entity; strip credential
 // fields before the order is serialized into any API response. Database and
@@ -161,10 +159,12 @@ export class OrderService {
       );
     }
 
-    return AppDataSource.transaction(async (manager) => {
+    return withStockLock(() =>
+      AppDataSource.transaction(async (manager) => {
       const orderRepository = manager.getRepository(Order);
       const orderItemRepository = manager.getRepository(OrderItem);
       const orderHistoryRepository = manager.getRepository(OrderStatusHistory);
+      const productRepository = manager.getRepository(Product);
       const variantRepository = manager.getRepository(ProductVariant);
       const cartRepository = manager.getRepository(ShoppingCart);
       const cartItemRepository = manager.getRepository(CartItem);
@@ -178,19 +178,17 @@ export class OrderService {
 
       let subtotal = 0;
       const orderItems: OrderItem[] = [];
+      const deductions: Array<{ productId: string; quantity: number }> = [];
 
       for (const item of items) {
-        const product = await productService.getProductDetails(item.productId);
+        // Fresh transactional read (no cache) — this is also the price source
+        // for the order, so order decisions never rely on cached data.
+        const product = await productRepository.findOne({
+          where: { id: item.productId, isActive: true },
+          relations: ['images'],
+        });
         if (!product) {
           throw new NotFoundError(`Product ${item.productId} not found`);
-        }
-
-        // Read-only stock check; this architecture does not deduct stock on order.
-        const available = await inventoryService.getAvailableStock(item.productId);
-        if (item.quantity > available) {
-          throw new ValidationError(
-            `Insufficient stock for product "${product.name}" (${item.productId}): requested ${item.quantity}, available ${available}`
-          );
         }
 
         let price = Number(product.salePrice || product.basePrice);
@@ -216,6 +214,19 @@ export class OrderService {
             total,
           })
         );
+
+        deductions.push({ productId: item.productId, quantity: item.quantity });
+      }
+
+      // Commit stock at order creation (the sale point for cash-on-delivery).
+      // Deductions run in a deterministic productId order so concurrent
+      // multi-item orders always acquire row locks in the same sequence —
+      // deadlocks are impossible on PostgreSQL. The conditional atomic
+      // update fails the whole transaction when any quantity is
+      // insufficient, so orders can never leave partial deductions.
+      deductions.sort((a, b) => a.productId.localeCompare(b.productId));
+      for (const deduction of deductions) {
+        await deductStock(manager, deduction.productId, deduction.quantity);
       }
 
       const deliveryFee = subtotal > 25 ? 0 : 4.99;
@@ -271,37 +282,62 @@ export class OrderService {
       }
 
       return order;
-    });
+      })
+    );
   }
 
   async cancelOrder(userId: string, id: string): Promise<void> {
-    const order = await orderRepo().findOne({
+    const preview = await orderRepo().findOne({
       where: { id, userId },
     });
 
-    if (!order) {
+    if (!preview) {
       throw new NotFoundError('Order not found');
     }
 
-    if (order.status !== 'pending' && order.status !== 'confirmed') {
-      throw new ValidationError('Order cannot be cancelled at this stage');
-    }
+    await withStockLock(() =>
+      AppDataSource.transaction(async (manager) => {
+      const orderRepository = manager.getRepository(Order);
+      const orderHistoryRepository = manager.getRepository(OrderStatusHistory);
+      const notificationRepository = manager.getRepository(Notification);
 
-    order.status = 'cancelled';
-    await orderRepo().save(order);
+      // Re-read with items and re-check the status inside the transaction:
+      // concurrent cancellations can only pass this guard once, so stock is
+      // restored exactly once.
+      const order = await orderRepository.findOne({
+        where: { id, userId },
+        relations: ['items'],
+      });
+      if (!order) {
+        throw new NotFoundError('Order not found');
+      }
 
-    await orderHistoryRepo().save({
-      orderId: order.id,
-      status: 'cancelled',
-      notes: 'Order cancelled by user',
-    });
+      if (order.status !== 'pending' && order.status !== 'confirmed') {
+        throw new ValidationError('Order cannot be cancelled at this stage');
+      }
 
-    await notificationRepo().save({
-      userId,
-      title: 'Order Cancelled',
-      message: `Your order #${order.orderNumber} has been cancelled.`,
-      type: 'order',
-    });
+      order.status = 'cancelled';
+      await orderRepository.save(order);
+
+      // Stock was committed at order creation — return it on cancellation.
+      for (const item of order.items) {
+        await restoreStock(manager, item.productId, item.quantity);
+      }
+
+      await orderHistoryRepository.save({
+        orderId: order.id,
+        status: 'cancelled',
+        notes: 'Order cancelled by user',
+      });
+
+      await notificationRepository.save({
+        userId,
+        title: 'Order Cancelled',
+        message: `Your order #${order.orderNumber} has been cancelled.`,
+        type: 'order',
+      });
+      })
+    );
   }
 
   async getOrderTracking(userId: string, id: string): Promise<{ order: Order; trackingSteps: any[] }> {
@@ -430,34 +466,84 @@ export class OrderService {
       throw new ValidationError('Valid order status is required');
     }
 
-    const order = await orderRepo().findOne({ where: { id } });
-    if (!order) {
-      throw new NotFoundError('Order not found');
-    }
+    return withStockLock(() =>
+      AppDataSource.transaction(async (manager) => {
+      const orderRepository = manager.getRepository(Order);
+      const orderHistoryRepository = manager.getRepository(OrderStatusHistory);
 
-    const previousStatus = order.status;
-    order.status = status as any;
+      const order = await orderRepository.findOne({ where: { id }, relations: ['items'] });
+      if (!order) {
+        throw new NotFoundError('Order not found');
+      }
 
-    if (status === 'delivered') {
-      order.deliveredAt = new Date();
-    }
+      const previousStatus = order.status;
+      order.status = status as any;
 
-    await orderRepo().save(order);
+      if (status === 'delivered') {
+        order.deliveredAt = new Date();
+      }
 
-    await orderHistoryRepo().save({
-      orderId: order.id,
-      status,
-      notes: notes || `Order status updated from ${previousStatus} to ${status}`,
-      changedBy: adminId,
-    });
+      // Stock was committed at order creation — status transitions never
+      // deduct. Restore exactly once on the first transition into
+      // cancelled/returned; repeated transitions stay no-ops.
+      const restoresStock =
+        (status === 'cancelled' || status === 'returned') &&
+        previousStatus !== 'cancelled' &&
+        previousStatus !== 'returned';
+      if (restoresStock) {
+        for (const item of order.items) {
+          await restoreStock(manager, item.productId, item.quantity);
+        }
+      }
 
-    return order;
+      // Sales accounting — independent from stock. Count the sale on first
+      // delivery (cash collected on delivery), reverse it if a delivered
+      // order is later cancelled/returned. Status guards make both
+      // idempotent: re-processing a delivery never double-counts.
+      const firstDelivery = status === 'delivered' && previousStatus !== 'delivered';
+      if (firstDelivery) {
+        for (const item of order.items) {
+          await recordSale(manager, item.productId, item.quantity);
+        }
+      }
+      const saleReversed =
+        previousStatus === 'delivered' && (status === 'cancelled' || status === 'returned');
+      if (saleReversed) {
+        for (const item of order.items) {
+          await voidSale(manager, item.productId, item.quantity);
+        }
+      }
+
+      await orderRepository.save(order);
+
+      await orderHistoryRepository.save({
+        orderId: order.id,
+        status,
+        notes: notes || `Order status updated from ${previousStatus} to ${status}`,
+        changedBy: adminId,
+      });
+
+      return order;
+      })
+    );
   }
 
   async deleteOrder(id: string): Promise<void> {
     const order = await orderRepo().findOne({ where: { id } });
     if (!order) {
       throw new NotFoundError('Order not found');
+    }
+
+    // Stock safety: soft-deleting an order whose stock is still committed
+    // would hide the order while its deduction leaks forever. Open orders
+    // must be cancelled/returned first (restores stock exactly once);
+    // delivered orders are completed sales and cancelled/returned orders
+    // already had their stock resolved — all three are safe to delete.
+    const OPEN_STATUSES = ['pending', 'confirmed', 'processing', 'shipped'];
+    if (OPEN_STATUSES.includes(order.status)) {
+      throw new ValidationError(
+        'Order cannot be deleted while its stock is committed. Cancel or return it first — that restores the stock exactly once.'
+      );
     }
 
     await orderRepo().softDelete(id);
