@@ -14,12 +14,18 @@ import { Product } from './Product';
 
 @Entity('categories')
 @Index(['slug'], { unique: true, where: 'deleted_at IS NULL' })
+@Index(['externalId'], { unique: true })
 @Index(['isActive'])
 @Index(['isFeatured'])
 @Index(['sortOrder'])
 export class Category {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Central (Skey ERP) identifier — the link/matching key with the ERP.
+  // Nullable: local-only records have no central id; unique when present.
+  @Column({ type: 'varchar', length: 100, nullable: true, name: 'external_id' })
+  externalId: string | null;
 
   @Column({ type: 'uuid', nullable: true, name: 'parent_id' })
   parentId: string | null;

@@ -20,6 +20,7 @@ import { Brand } from './Brand';
 @Index(['sku'], { unique: true, where: 'deleted_at IS NULL' })
 @Index(['barcode'], { unique: true, where: 'deleted_at IS NULL' })
 @Index(['slug'], { unique: true, where: 'deleted_at IS NULL' })
+@Index(['externalId'], { unique: true })
 @Index(['categoryId'])
 @Index(['brandId'])
 @Index(['isActive'])
@@ -29,6 +30,11 @@ import { Brand } from './Brand';
 export class Product {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Central (Skey ERP) identifier — the link/matching key with the ERP.
+  // Nullable: local-only records have no central id; unique when present.
+  @Column({ type: 'varchar', length: 100, nullable: true, name: 'external_id' })
+  externalId: string | null;
 
   @Column({ type: 'varchar', length: 100, unique: true })
   sku: string;

@@ -12,11 +12,16 @@ import { Product } from './Product';
 
 @Entity('brands')
 @Index(['slug'], { unique: true, where: 'deleted_at IS NULL' })
+@Index(['externalId'], { unique: true })
 @Index(['isActive'])
 @Index(['isFeatured'])
 export class Brand {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Central (Skey ERP) identifier — the link/matching key with the ERP.
+  @Column({ type: 'varchar', length: 100, nullable: true, name: 'external_id' })
+  externalId: string | null;
 
   @Column({ type: 'varchar', length: 100 })
   name: string;
