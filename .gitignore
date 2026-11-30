@@ -45,3 +45,4 @@ Thumbs.db
 .DS_Store
 docker-desktop-diagnose.json
 *.tmp.js
+skey-store-full.bundle
