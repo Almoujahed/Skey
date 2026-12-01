@@ -61,9 +61,34 @@ if (isSqlite) {
 
 export const AppDataSource = new DataSource(dataSourceOptions);
 
+/**
+ * Additive, idempotent schema self-heal for PostgreSQL. The Vercel BUILD
+ * environment carries a placeholder DATABASE_URL, so ensure-schema.js cannot
+ * run there — instead these statements execute at RUNTIME (where the real
+ * DATABASE_URL lives), right after connect. Safe to run on every boot:
+ * IF NOT EXISTS everywhere, no data is touched.
+ */
+const SCHEMA_SELF_HEAL_DDL = `
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS external_id VARCHAR(100) NULL;
+ALTER TABLE products   ADD COLUMN IF NOT EXISTS external_id VARCHAR(100) NULL;
+ALTER TABLE brands     ADD COLUMN IF NOT EXISTS external_id VARCHAR(100) NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_categories_external_id ON categories (external_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_products_external_id   ON products (external_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_brands_external_id     ON brands (external_id);
+`;
+
+const applySchemaSelfHeal = async (): Promise<void> => {
+  if (dataSourceOptions.type === 'sqlite') {
+    return; // dev database is managed by synchronize
+  }
+  await AppDataSource.query(SCHEMA_SELF_HEAL_DDL);
+  console.log('✅ Schema self-heal applied (external_id columns verified)');
+};
+
 export const initializeDatabase = async (): Promise<DataSource> => {
   if (!AppDataSource.isInitialized) {
     await AppDataSource.initialize();
+    await applySchemaSelfHeal();
     console.log('✅ Database connected successfully');
   }
   return AppDataSource;

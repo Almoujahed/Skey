@@ -31,12 +31,27 @@ async function main() {
 
   // Log only the parsed HOST for diagnosis — never credentials.
   let host = '(unparseable)';
+  let format = 'url';
   try {
     host = new URL(url).hostname || '(no host)';
   } catch {
-    /* keep placeholder */
+    format = 'keyword-or-invalid';
+    const m = url.match(/host\s*=\s*([^\s]+)/i);
+    if (m) host = m[1];
+    else if (/^[a-z0-9.-]+$/i.test(url.trim()) && url.trim().length < 60) host = url.trim();
   }
-  console.log(`[ensure-schema] DATABASE_URL host: ${host}`);
+  console.log(`[ensure-schema] DATABASE_URL format: ${format} | host: ${host}`);
+
+  // Placeholder/keyword-style values (e.g. docker-compose "host=base") cannot
+  // be reached from CI — skip loudly instead of blocking the build; the
+  // columns must then be applied manually with scripts/schema-external-id.sql.
+  if (format !== 'url' || !host.includes('.')) {
+    console.warn(
+      `[ensure-schema] DATABASE_URL looks like a placeholder ('${host}') — skipping automatic DDL. ` +
+        'Apply scripts/schema-external-id.sql to the production database manually.'
+    );
+    return;
+  }
 
   const client = new Client({
     connectionString: url,
