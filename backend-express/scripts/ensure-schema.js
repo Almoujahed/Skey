@@ -29,6 +29,15 @@ async function main() {
     return;
   }
 
+  // Log only the parsed HOST for diagnosis — never credentials.
+  let host = '(unparseable)';
+  try {
+    host = new URL(url).hostname || '(no host)';
+  } catch {
+    /* keep placeholder */
+  }
+  console.log(`[ensure-schema] DATABASE_URL host: ${host}`);
+
   const client = new Client({
     connectionString: url,
     ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
@@ -38,6 +47,14 @@ async function main() {
 
   try {
     await client.connect();
+  } catch (error) {
+    throw new Error(
+      `Cannot reach the database host '${host}' from the build environment ` +
+        `(${error.message}). Check the DATABASE_URL value in the Vercel project settings, ` +
+        `or apply the external_id columns manually with scripts/schema-external-id.sql.`
+    );
+  }
+  try {
     await client.query(DDL);
     const checks = await client.query(`
       SELECT table_name, column_name
