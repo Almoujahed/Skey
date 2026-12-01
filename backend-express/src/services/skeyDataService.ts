@@ -544,7 +544,7 @@ class SkeyDataService {
     const categories = await AppDataSource.getRepository(Category).find({
       where: activeOnly ? { isActive: true } : undefined,
       relations: ['children'],
-      order: { sortOrder: 'ASC', name: 'ASC' },
+      order: { sortOrder: 'ASC', createdAt: 'DESC' },
     });
     return categories.map((category) => this.mapLocalCategory(category));
   }

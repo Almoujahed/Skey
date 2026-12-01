@@ -13,7 +13,13 @@ export class CategoryService {
   }
 
   async getAllCategories(): Promise<SkeyCategory[]> {
-    return skeyDataService.getCategories(false);
+    const categories = await skeyDataService.getCategories(false);
+    // Management view: newest first, always — a freshly created category
+    // must surface at the top for admins and inspectors regardless of the
+    // underlying source ordering (local DB or Skey ERP).
+    return [...categories].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
   }
 
   async getCategoryBySlug(slug: string): Promise<SkeyCategory | null> {

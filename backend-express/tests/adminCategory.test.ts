@@ -163,4 +163,41 @@ describe('read path after writes', () => {
     expect(found).toBeDefined();
     expect(found.name).toBe('Visible Check');
   });
+
+  test('admin list returns the newest category first', async () => {
+    const first = await adminCategoryService.createCategory({ name: 'Ordering Alpha' });
+    await new Promise((r) => setTimeout(r, 50)); // ensure distinct createdAt
+    const second = await adminCategoryService.createCategory({ name: 'Ordering Beta' });
+
+    const all = await categoryService.getAllCategories();
+    const ids = all.map((c: any) => c.id);
+
+    expect(ids.indexOf(second.id)).toBeLessThan(ids.indexOf(first.id));
+    expect(ids[0]).toBe(second.id);
+  });
+
+  test('public list puts the newest category first within its sortOrder group', async () => {
+    const created = await adminCategoryService.createCategory({ name: 'Newest Public Check' });
+
+    const active = await categoryService.getCategories(true);
+    const ids = active.map((c: any) => c.id);
+
+    // sortOrder defaults to 0 for new categories — with createdAt DESC as the
+    // tiebreak the newest must lead the group.
+    expect(ids[0]).toBe(created.id);
+  });
+
+  test('local category writes are refused loudly in production Skey mode', () => {
+    process.env.SKEY_ENABLED = 'true';
+    process.env.SKEY_MODE = 'skey';
+    jest.isolateModules(() => {
+      const service = require('../src/services/business/adminCategoryService').adminCategoryService;
+      return expect(service.createCategory({ name: 'Phantom' })).rejects.toMatchObject({
+        statusCode: 400,
+        code: 'VALIDATION_ERROR',
+      });
+    });
+    delete process.env.SKEY_ENABLED;
+    delete process.env.SKEY_MODE;
+  });
 });

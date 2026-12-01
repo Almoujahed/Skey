@@ -2,7 +2,22 @@ import { AppDataSource } from '../../config/database';
 import { Category } from '../../models/Category';
 import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
 import { invalidatePattern } from '../skeyCache';
+import { SKEY_ENABLED, isSkeyProductionMode } from '../../config/skeyDatabase';
 import slugify from 'slugify';
+
+/**
+ * When Skey ERP is the catalog authority, a locally created category would
+ * be invisible by design (reads come from ERP) — a phantom success. Refuse
+ * the write loudly instead; categories must be created in Skey ERP and they
+ * surface here through the integration gateway.
+ */
+const assertLocalCatalogAuthority = (): void => {
+  if (SKEY_ENABLED && isSkeyProductionMode()) {
+    throw new ValidationError(
+      'Local category writes are disabled: Skey ERP is the source of truth for categories. Create the category in Skey ERP and it will appear through the integration.'
+    );
+  }
+};
 
 /**
  * Admin category management.
@@ -114,6 +129,7 @@ export type UpdateCategoryInput = Partial<CreateCategoryInput>;
 
 export class AdminCategoryService {
   async createCategory(input: CreateCategoryInput): Promise<Category> {
+    assertLocalCatalogAuthority();
     const name = assertNonEmptyString(input?.name, 'name');
     if (name.length > MAX_NAME) {
       throw new ValidationError(`name must be at most ${MAX_NAME} characters`);
@@ -157,6 +173,10 @@ export class AdminCategoryService {
 
     const saved = await repository.save(
       repository.create({
+        // Explicit millisecond-precision timestamp: SQLite's datetime('now')
+        // default is second-precision, which makes rapid creations tie and
+        // defeats newest-first ordering.
+        createdAt: new Date(),
         name,
         nameAr: nameAr ?? null,
         slug,
@@ -179,6 +199,7 @@ export class AdminCategoryService {
   }
 
   async updateCategory(id: string, input: UpdateCategoryInput): Promise<Category> {
+    assertLocalCatalogAuthority();
     if (typeof id !== 'string' || !UUID_REGEX.test(id)) {
       throw new ValidationError('Category id must be a valid UUID');
     }
