@@ -16,7 +16,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export interface CreateProductInput {
   sku: string;
   name: string;
-  categoryId: string;
+  /** Local category UUID (legacy contract — the React 18 admin sends this). */
+  categoryId?: string;
+  /** Alternative category identifier for the React 19 admin: unique slug. */
+  categorySlug?: string;
+  /** Alternative category identifier: the central Skey ERP external id. */
+  categoryExternalId?: string;
   basePrice: number;
   unit: string;
   slug?: string;
@@ -274,6 +279,103 @@ const makeSlug = (name: string): string => slugify(name, { lower: true, strict: 
  * fields on the products table.
  */
 export class ProductAdminService {
+  /**
+   * Unified category identifier resolution — the single gate for category
+   * references in product create/update. Accepts, in priority order:
+   *   1. categoryId         — must be a genuine UUID referencing an existing
+   *                           category (never a slug/name smuggled in)
+   *   2. categorySlug       — resolved through the unique slug column
+   *   3. categoryExternalId — resolved through the central ERP external_id
+   * Returns the local categories.id, or undefined when no identifier was
+   * sent. Conflicting identifiers pointing at different categories are
+   * rejected with 400. Nothing is ever auto-created or guessed.
+   */
+  /**
+   * Synchronous format pre-check — throws 400 on malformed identifiers
+   * before any database access (keeps pure validation testable without a
+   * connection and preserves the original updateProduct precedence).
+   */
+  private assertCategoryIdentifierFormats(input: {
+    categoryId?: unknown;
+    categorySlug?: unknown;
+    categoryExternalId?: unknown;
+  }): void {
+    const present = (v: unknown) => v !== undefined && v !== null && v !== '';
+    if (present(input?.categoryId) && (typeof input.categoryId !== 'string' || !UUID_RE.test(input.categoryId))) {
+      throw new ValidationError(
+        'categoryId must be a valid UUID — use categorySlug or categoryExternalId for non-UUID identifiers'
+      );
+    }
+    if (present(input?.categorySlug) && (typeof input.categorySlug !== 'string' || input.categorySlug.trim() === '')) {
+      throw new ValidationError('categorySlug must be a non-empty string');
+    }
+    if (
+      present(input?.categoryExternalId) &&
+      (typeof input.categoryExternalId !== 'string' ||
+        input.categoryExternalId.trim() === '' ||
+        input.categoryExternalId.length > 100)
+    ) {
+      throw new ValidationError('categoryExternalId must be a non-empty string of at most 100 characters');
+    }
+  }
+
+  private async resolveCategoryIdentifier(input: {
+    categoryId?: unknown;
+    categorySlug?: unknown;
+    categoryExternalId?: unknown;
+  }): Promise<string | undefined> {
+    const rawId = input?.categoryId;
+    const rawSlug = input?.categorySlug;
+    const rawExternal = input?.categoryExternalId;
+
+    const present = (v: unknown) => v !== undefined && v !== null && v !== '';
+    const hasId = present(rawId);
+    const hasSlug = present(rawSlug);
+    const hasExternal = present(rawExternal);
+    if (!hasId && !hasSlug && !hasExternal) {
+      return undefined;
+    }
+
+    this.assertCategoryIdentifierFormats(input);
+
+    const categoryRepository = AppDataSource.getRepository(Category);
+    const resolved: string[] = [];
+
+    if (hasId) {
+      const category = await categoryRepository.findOne({ where: { id: rawId as string } });
+      if (!category) {
+        throw new ValidationError(`categoryId '${rawId}' does not reference an existing category`);
+      }
+      resolved.push(category.id);
+    }
+
+    if (hasSlug) {
+      const slug = (rawSlug as string).trim();
+      const category = await categoryRepository.findOne({ where: { slug } });
+      if (!category) {
+        throw new ValidationError(`categorySlug '${slug}' does not reference an existing category`);
+      }
+      resolved.push(category.id);
+    }
+
+    if (hasExternal) {
+      const externalId = (rawExternal as string).trim();
+      const category = await categoryRepository.findOne({ where: { externalId } });
+      if (!category) {
+        throw new ValidationError(`categoryExternalId '${externalId}' does not reference an existing category`);
+      }
+      resolved.push(category.id);
+    }
+
+    const distinct = [...new Set(resolved)];
+    if (distinct.length > 1) {
+      throw new ValidationError(
+        'Conflicting category identifiers: categoryId/categorySlug/categoryExternalId point to different categories'
+      );
+    }
+    return distinct[0];
+  }
+
   async bulkPriceUpdate(updates: BulkPriceUpdateItem[]): Promise<{ results: BulkPriceResult[] }> {
     assertUpdatesArray(updates);
     assertNoDuplicates(updates);
@@ -433,7 +535,6 @@ export class ProductAdminService {
     if (name.length > 255) {
       throw new ValidationError('name must be at most 255 characters');
     }
-    const categoryId = assertUuid(input?.categoryId, 'categoryId');
     const basePrice = assertOptionalNumber(input?.basePrice, 'basePrice', { min: 0.01, max: MAX_PRICE, maxDecimals: 2 });
     if (basePrice === undefined) {
       throw new ValidationError('basePrice is required');
@@ -445,6 +546,13 @@ export class ProductAdminService {
     const providedSlug = assertOptionalNonEmptyString(input?.slug, 'slug');
     const validated = this.validateOptionalProductFields(input as unknown as Record<string, unknown>);
 
+    // Category resolution runs after all format validations so pure
+    // validation errors never touch the database (matches previous order).
+    const categoryId = await this.resolveCategoryIdentifier(input);
+    if (!categoryId) {
+      throw new ValidationError('categoryId is required — provide categoryId (UUID), categorySlug, or categoryExternalId');
+    }
+
     // Stock ownership: initial stock is a local-truth write — refuse it when
     // Skey ERP owns inventory.
     if (validated.stockQuantity !== undefined) {
@@ -452,12 +560,7 @@ export class ProductAdminService {
     }
 
     const productRepository = AppDataSource.getRepository(Product);
-    const categoryRepository = AppDataSource.getRepository(Category);
 
-    const category = await categoryRepository.findOne({ where: { id: categoryId } });
-    if (!category) {
-      throw new ValidationError('categoryId does not reference an existing category');
-    }
     if (validated.brandId !== undefined) {
       const brand = await AppDataSource.getRepository(Brand).findOne({ where: { id: validated.brandId as string } });
       if (!brand) {
@@ -503,6 +606,8 @@ export class ProductAdminService {
 
   async updateProduct(id: string, input: UpdateProductInput): Promise<Product> {
     const productId = assertUuid(id, 'Product id');
+    // Format pre-check before any database access (validation contract).
+    this.assertCategoryIdentifierFormats((input ?? {}) as UpdateProductInput);
     const validated = this.validateOptionalProductFields((input ?? {}) as unknown as Record<string, unknown>, { partial: true });
 
     // Stock ownership: stock edits are local-truth writes — refuse them when
@@ -531,12 +636,12 @@ export class ProductAdminService {
       }
       product.slug = validated.slug as string;
     }
-    if (validated.categoryId !== undefined && validated.categoryId !== product.categoryId) {
-      const category = await AppDataSource.getRepository(Category).findOne({ where: { id: validated.categoryId as string } });
-      if (!category) {
-        throw new ValidationError('categoryId does not reference an existing category');
-      }
-      product.categoryId = validated.categoryId as string;
+    // Category reassignment goes through the unified resolver (UUID /
+    // categorySlug / categoryExternalId). When the request carries no
+    // category identifier at all, the product keeps its current category.
+    const resolvedCategoryId = await this.resolveCategoryIdentifier(input ?? {});
+    if (resolvedCategoryId !== undefined && resolvedCategoryId !== product.categoryId) {
+      product.categoryId = resolvedCategoryId;
     }
     if (validated.brandId !== undefined && validated.brandId !== product.brandId) {
       const brand = await AppDataSource.getRepository(Brand).findOne({ where: { id: validated.brandId as string } });
@@ -621,7 +726,7 @@ export class ProductAdminService {
       }
     }
 
-    for (const field of ['categoryId', 'subCategoryId', 'brandId', 'supplierId']) {
+    for (const field of ['subCategoryId', 'brandId', 'supplierId']) {
       const value = assertOptionalUuid(input[field], field);
       if (value !== undefined) {
         out[field] = value;
