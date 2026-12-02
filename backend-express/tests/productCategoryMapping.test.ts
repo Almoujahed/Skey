@@ -184,6 +184,29 @@ describe('product category identifier mapping', () => {
     expect(await AppDataSource.getRepository(Product).count()).toBe(before);
   });
 
+  test('Arabic-only product name works (slugify transliterates it)', async () => {
+    const base = validBase();
+    const product = await productAdminService.createProduct({
+      ...base,
+      name: 'منتج عربي خالص',
+      categorySlug: 'mapping-fruits',
+    } as never);
+
+    expect(product.slug.length).toBeGreaterThan(0);
+    expect(product.name).toBe('منتج عربي خالص');
+  });
+
+  test('unmappable name (symbols only) falls back to a SKU-based slug', async () => {
+    const base = validBase();
+    const product = await productAdminService.createProduct({
+      ...base,
+      name: '🎉🎉🎉',
+      categorySlug: 'mapping-fruits',
+    } as never);
+
+    expect(product.slug).toBe(base.sku.toLowerCase());
+  });
+
   test('products created via mapping are readable by sku', async () => {
     const base = validBase();
     await productAdminService.createProduct({ ...base, categorySlug: 'mapping-fruits' } as never);

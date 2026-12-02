@@ -573,7 +573,9 @@ export class ProductAdminService {
       throw new ConflictError(`A product with sku '${sku}' already exists`);
     }
 
-    const slug = providedSlug ?? makeSlug(name);
+    // Arabic-only names slugify to an empty string — fall back to the SKU so
+    // ERP-synced products with Arabic names never fail validation.
+    const slug = providedSlug ?? (makeSlug(name) || makeSlug(sku) || `product-${Date.now()}`);
     if (!slug) {
       throw new ValidationError('slug could not be generated from name; provide slug explicitly');
     }

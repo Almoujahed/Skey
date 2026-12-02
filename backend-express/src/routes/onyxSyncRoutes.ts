@@ -86,12 +86,18 @@ export const syncOnyxProduct = async (req: Request, res: Response, next: NextFun
       assertLocalStockAuthority();
     }
 
-    const existing = await AppDataSource.getRepository(Product).findOne({
-      where: { sku: mapped.sku },
-      select: ['id', 'sku'],
-    });
+    // Match soft-deleted rows too: a previously deleted product must be
+    // restored and updated on re-sync — never block the SKU forever.
+    const existing = await AppDataSource.getRepository(Product)
+      .createQueryBuilder('product')
+      .where('product.sku = :sku', { sku: mapped.sku })
+      .withDeleted()
+      .getOne();
 
     if (existing) {
+      if (existing.deletedAt) {
+        await AppDataSource.getRepository(Product).restore(existing.id);
+      }
       const product = await productAdminService.updateProduct(existing.id, mapped);
       res.status(200).json({
         success: true,
