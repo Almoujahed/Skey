@@ -20,10 +20,22 @@ const UUID_PARAM = ':id([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 
 // Public customer endpoints
 router.get('/categories', getCategories as any);
-// Legacy client compatibility: POST aliases for read-only list endpoints.
-// They serve the same READ data as GET and persist nothing.
+// Legacy client compatibility: POST /groups remains a read alias (serves the
+// same READ data as GET and persists nothing). POST /categories, however,
+// used to fake-success with the category LIST while creating nothing —
+// that misled integrators into thinking creation worked. Creation is an
+// admin operation: fail explicitly and point to the right endpoint.
 router.post('/groups', getGroups as any);
-router.post('/categories', getCategories as any);
+router.post('/categories', (_req, res) => {
+  res.status(405).json({
+    success: false,
+    error: {
+      code: 'METHOD_NOT_ALLOWED',
+      message:
+        'POST is not supported on /api/v1/categories (read-only catalog). Create categories via POST /api/v1/admin/categories with an admin JWT.',
+    },
+  });
+});
 router.get(`/categories/${UUID_PARAM}`, getCategoryById as any);
 router.get('/categories/:slug', getCategoryBySlug as any);
 router.get(`/categories/${UUID_PARAM}/products`, getCategoryProducts as any);
