@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import 'reflect-metadata';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 
 import { initializeDatabase } from './config/database';
@@ -159,7 +160,20 @@ app.use(`${API_PREFIX}/wp-json/onyx/v1/products`, onyxSyncRoutes);
 // Serve React app for all non-API routes (SPA fallback)
 app.get('*', (req, res, next) => {
   if (!req.path.startsWith(API_PREFIX) && !req.path.startsWith('/uploads') && !req.path.startsWith('/health')) {
-    res.sendFile(path.join(process.cwd(), 'public', 'index.html'));
+    // In the serverless bundle public/ may be absent — failing to send it must
+    // never surface as a 500. Answer with a clean JSON 404 instead.
+    const indexPath = path.join(process.cwd(), 'public', 'index.html');
+    if (fs.existsSync(indexPath)) {
+      res.sendFile(indexPath);
+    } else {
+      res.status(404).json({
+        success: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: `Route ${req.method} ${req.originalUrl} not found — API routes live under ${API_PREFIX}`,
+        },
+      });
+    }
   } else {
     next();
   }
