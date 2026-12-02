@@ -19,6 +19,19 @@ export const errorHandler = (
     userId: (req as any).user?.userId,
   });
 
+  // Handle malformed JSON bodies (express.json parse failures) — these are
+  // client errors (400), never server errors.
+  if ((err as any).type === 'entity.parse.failed' || (err instanceof SyntaxError && 'body' in err)) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Request body is not valid JSON',
+      },
+    });
+    return;
+  }
+
   // Handle AppError (operational errors)
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
