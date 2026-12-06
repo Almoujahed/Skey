@@ -80,9 +80,15 @@ export const syncOnyxProduct = async (req: Request, res: Response, next: NextFun
       throw new ValidationError('sku is required for Onyx product sync');
     }
 
-    // Ownership guard: when Skey ERP is the inventory authority, Onyx must
-    // not write local stock as a competing source of truth.
-    if (mapped.stockQuantity !== undefined || mapped.lowStockThreshold !== undefined) {
+    // Ownership guard: when Skey ERP is the catalog authority, Onyx must not
+    // write local stock or prices as a competing source of truth.
+    if (
+      mapped.stockQuantity !== undefined ||
+      mapped.lowStockThreshold !== undefined ||
+      mapped.basePrice !== undefined ||
+      mapped.salePrice !== undefined ||
+      mapped.costPrice !== undefined
+    ) {
       assertLocalStockAuthority();
     }
 

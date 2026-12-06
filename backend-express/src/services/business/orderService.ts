@@ -8,7 +8,7 @@ import { ShoppingCart } from '../../models/ShoppingCart';
 import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
-import { ValidationError, NotFoundError } from '../../utils/errors';
+import { ValidationError, NotFoundError, PriceChangedError } from '../../utils/errors';
 import { deductStock, restoreStock, withStockLock, recordSale, voidSale } from './inventoryPort';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
@@ -51,6 +51,12 @@ export interface OrderItemInput {
   productId: string;
   quantity: number;
   variantId?: string;
+  /**
+   * Optional price the client saw when adding the item. Used ONLY to detect
+   * price changes (409 PRICE_CHANGED) — the charged price is always computed
+   * server-side from the current product record, never from this value.
+   */
+  expectedUnitPrice?: number;
 }
 
 export interface CreateOrderInput {
@@ -179,6 +185,7 @@ export class OrderService {
       let subtotal = 0;
       const orderItems: OrderItem[] = [];
       const deductions: Array<{ productId: string; quantity: number }> = [];
+      const priceMismatches: Array<{ productId: string; expected: number; current: number }> = [];
 
       for (const item of items) {
         // Fresh transactional read (no cache) — this is also the price source
@@ -203,6 +210,21 @@ export class OrderService {
         const total = price * item.quantity;
         subtotal += total;
 
+        // Price-change detection: the client's expectedUnitPrice is a change
+        // DETECTOR only — never a price source. A mismatch aborts the whole
+        // order (409 PRICE_CHANGED) so the customer re-confirms current prices.
+        if (
+          item.expectedUnitPrice !== undefined &&
+          item.expectedUnitPrice !== null &&
+          Number(item.expectedUnitPrice) !== price
+        ) {
+          priceMismatches.push({
+            productId: item.productId,
+            expected: Number(item.expectedUnitPrice),
+            current: price,
+          });
+        }
+
         orderItems.push(
           orderItemRepository.create({
             productId: item.productId,
@@ -216,6 +238,11 @@ export class OrderService {
         );
 
         deductions.push({ productId: item.productId, quantity: item.quantity });
+      }
+
+      // Abort before any stock commitment when quoted prices are stale.
+      if (priceMismatches.length > 0) {
+        throw new PriceChangedError(priceMismatches);
       }
 
       // Commit stock at order creation (the sale point for cash-on-delivery).

@@ -2,7 +2,7 @@ import { AppDataSource } from '../../config/database';
 import { Product } from '../../models/Product';
 import { Category } from '../../models/Category';
 import { Brand } from '../../models/Brand';
-import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
+import { ValidationError, NotFoundError, ConflictError, CategoryMappingNotFoundError } from '../../utils/errors';
 import logger from '../../config/logger';
 import { invalidatePattern } from '../skeyCache';
 import { assertLocalStockAuthority } from './inventoryPort';
@@ -323,10 +323,30 @@ export class ProductAdminService {
     categoryId?: unknown;
     categorySlug?: unknown;
     categoryExternalId?: unknown;
+    category?: unknown;
   }): Promise<string | undefined> {
-    const rawId = input?.categoryId;
-    const rawSlug = input?.categorySlug;
-    const rawExternal = input?.categoryExternalId;
+    let rawId = input?.categoryId;
+    let rawSlug = input?.categorySlug;
+    let rawExternal = input?.categoryExternalId;
+
+    // Case C — the built storefront's product contract carries a nested
+    // `category` (object or plain string). Extract the identifier from it
+    // instead of inventing a new contract: string → UUID or slug;
+    // object → id / externalId / slug by priority.
+    const rawCategory = (input as Record<string, unknown>)?.category;
+    if (rawCategory !== undefined && rawCategory !== null && rawCategory !== '') {
+      if (typeof rawCategory === 'string') {
+        if (UUID_RE.test(rawCategory)) rawId = rawId ?? rawCategory;
+        else rawSlug = rawSlug ?? rawCategory;
+      } else if (typeof rawCategory === 'object' && !Array.isArray(rawCategory)) {
+        const c = rawCategory as Record<string, unknown>;
+        if (c.id !== undefined && c.id !== null && c.id !== '') rawId = rawId ?? c.id;
+        if (c.externalId !== undefined && c.externalId !== null && c.externalId !== '') rawExternal = rawExternal ?? c.externalId;
+        if (c.slug !== undefined && c.slug !== null && c.slug !== '') rawSlug = rawSlug ?? c.slug;
+      } else {
+        throw new ValidationError('category must be a string or an object with id/externalId/slug');
+      }
+    }
 
     const present = (v: unknown) => v !== undefined && v !== null && v !== '';
     const hasId = present(rawId);
@@ -336,47 +356,56 @@ export class ProductAdminService {
       return undefined;
     }
 
-    this.assertCategoryIdentifierFormats(input);
+    this.assertCategoryIdentifierFormats({ categoryId: rawId, categorySlug: rawSlug, categoryExternalId: rawExternal });
 
     const categoryRepository = AppDataSource.getRepository(Category);
     const resolved: string[] = [];
+    const ensureActive = (category: Category, identifier: string, value: string) => {
+      if (!category.isActive) {
+        throw new ValidationError(`${identifier} '${value}' references an inactive category`);
+      }
+      resolved.push(category.id);
+    };
 
     if (hasId) {
       const category = await categoryRepository.findOne({ where: { id: rawId as string } });
       if (!category) {
-        throw new ValidationError(`categoryId '${rawId}' does not reference an existing category`);
+        throw new CategoryMappingNotFoundError('categoryId', String(rawId));
       }
-      resolved.push(category.id);
+      ensureActive(category, 'categoryId', String(rawId));
     }
 
     if (hasSlug) {
       const slug = (rawSlug as string).trim();
       const category = await categoryRepository.findOne({ where: { slug } });
       if (!category) {
-        throw new ValidationError(`categorySlug '${slug}' does not reference an existing category`);
+        throw new CategoryMappingNotFoundError('categorySlug', slug);
       }
-      resolved.push(category.id);
+      ensureActive(category, 'categorySlug', slug);
     }
 
     if (hasExternal) {
       const externalId = (rawExternal as string).trim();
       const category = await categoryRepository.findOne({ where: { externalId } });
       if (!category) {
-        throw new ValidationError(`categoryExternalId '${externalId}' does not reference an existing category`);
+        throw new CategoryMappingNotFoundError('categoryExternalId', externalId);
       }
-      resolved.push(category.id);
+      ensureActive(category, 'categoryExternalId', externalId);
     }
 
     const distinct = [...new Set(resolved)];
     if (distinct.length > 1) {
       throw new ValidationError(
-        'Conflicting category identifiers: categoryId/categorySlug/categoryExternalId point to different categories'
+        'Conflicting category identifiers: categoryId/categorySlug/categoryExternalId/category point to different categories'
       );
     }
     return distinct[0];
   }
 
   async bulkPriceUpdate(updates: BulkPriceUpdateItem[]): Promise<{ results: BulkPriceResult[] }> {
+    // Price ownership: local price writes are refused when Skey ERP owns the
+    // catalog — same rule as stock writes.
+    assertLocalStockAuthority();
     assertUpdatesArray(updates);
     assertNoDuplicates(updates);
 
@@ -550,7 +579,7 @@ export class ProductAdminService {
     // validation errors never touch the database (matches previous order).
     const categoryId = await this.resolveCategoryIdentifier(input);
     if (!categoryId) {
-      throw new ValidationError('categoryId is required — provide categoryId (UUID), categorySlug, or categoryExternalId');
+      throw new ValidationError('categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object');
     }
 
     // Stock ownership: initial stock is a local-truth write — refuse it when
@@ -612,9 +641,13 @@ export class ProductAdminService {
     this.assertCategoryIdentifierFormats((input ?? {}) as UpdateProductInput);
     const validated = this.validateOptionalProductFields((input ?? {}) as unknown as Record<string, unknown>, { partial: true });
 
-    // Stock ownership: stock edits are local-truth writes — refuse them when
-    // Skey ERP owns inventory.
-    if (validated.stockQuantity !== undefined) {
+    // Stock/price ownership: local writes are refused when Skey ERP owns them.
+    if (
+      validated.stockQuantity !== undefined ||
+      validated.basePrice !== undefined ||
+      validated.salePrice !== undefined ||
+      validated.costPrice !== undefined
+    ) {
       assertLocalStockAuthority();
     }
 

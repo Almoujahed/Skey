@@ -27,6 +27,27 @@ export class ValidationError extends AppError {
   }
 }
 
+export class CategoryMappingNotFoundError extends AppError {
+  constructor(identifier: string, value: string) {
+    super(
+      `No local category matches ${identifier} '${value}' — sync the category from ERP first or send a valid local identifier`,
+      422,
+      'CATEGORY_MAPPING_NOT_FOUND'
+    );
+  }
+}
+
+export class PriceChangedError extends AppError {
+  constructor(mismatches: Array<{ productId: string; expected: number; current: number }>) {
+    super(
+      'One or more prices changed since they were quoted — review the current prices and confirm before ordering',
+      409,
+      'PRICE_CHANGED',
+      { mismatches: mismatches.map((m) => `${m.productId}: expected ${m.expected}, current ${m.current}`) }
+    );
+  }
+}
+
 export class AuthenticationError extends AppError {
   constructor(message: string = 'Authentication required') {
     super(message, 401, 'AUTHENTICATION_ERROR');

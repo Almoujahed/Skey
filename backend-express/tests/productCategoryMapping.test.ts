@@ -5,7 +5,7 @@
  *  - valid local UUID keeps working (React 18 admin contract unchanged)
  *  - categorySlug resolves to the correct local categories.id
  *  - categoryExternalId (central ERP id) resolves to the correct local id
- *  - unknown identifiers are rejected with a clear 400 naming the field
+ *  - unknown identifiers are rejected with 422 CATEGORY_MAPPING_NOT_FOUND
  *  - conflicting identifiers pointing at different categories are rejected
  *  - updateProduct leaves the category untouched when the field is absent
  *  - no category row is ever created or duplicated by these operations
@@ -23,6 +23,7 @@ const { Category } = require('../src/models/Category');
 const { Product } = require('../src/models/Product');
 
 const EXPECT_400 = { statusCode: 400, code: 'VALIDATION_ERROR' };
+const EXPECT_422 = { statusCode: 422, code: 'CATEGORY_MAPPING_NOT_FOUND' };
 
 let fruitCategory: any;
 let dairyCategory: any;
@@ -74,7 +75,7 @@ describe('product category identifier mapping', () => {
         ...validBase(),
         categoryId: '00000000-0000-4000-8000-000000000000',
       } as never)
-    ).rejects.toMatchObject(EXPECT_400);
+    ).rejects.toMatchObject(EXPECT_422);
   });
 
   test('slug inside categoryId is rejected — never treated as UUID', async () => {
@@ -95,7 +96,7 @@ describe('product category identifier mapping', () => {
   test('unknown categorySlug is rejected', async () => {
     await expect(
       productAdminService.createProduct({ ...validBase(), categorySlug: 'no-such-slug' } as never)
-    ).rejects.toMatchObject({ ...EXPECT_400, message: expect.stringContaining('categorySlug') });
+    ).rejects.toMatchObject({ ...EXPECT_422, message: expect.stringContaining('categorySlug') });
   });
 
   test('existing categoryExternalId resolves to the correct local UUID', async () => {
@@ -110,7 +111,7 @@ describe('product category identifier mapping', () => {
   test('unknown categoryExternalId is rejected', async () => {
     await expect(
       productAdminService.createProduct({ ...validBase(), categoryExternalId: 'ERP-NOPE' } as never)
-    ).rejects.toMatchObject({ ...EXPECT_400, message: expect.stringContaining('categoryExternalId') });
+    ).rejects.toMatchObject({ ...EXPECT_422, message: expect.stringContaining('categoryExternalId') });
   });
 
   test('matching UUID + slug together succeed (same category)', async () => {
@@ -180,7 +181,7 @@ describe('product category identifier mapping', () => {
     const before = await AppDataSource.getRepository(Product).count();
     await expect(
       productAdminService.createProduct({ ...validBase(), categorySlug: 'ghost' } as never)
-    ).rejects.toMatchObject(EXPECT_400);
+    ).rejects.toMatchObject(EXPECT_422);
     expect(await AppDataSource.getRepository(Product).count()).toBe(before);
   });
 
@@ -213,5 +214,59 @@ describe('product category identifier mapping', () => {
     const row = await productBySku(base.sku);
     expect(row).not.toBeNull();
     expect(row.categoryId).toBe(fruitCategory.id);
+  });
+});
+
+describe('category object & string contract (built storefront shape)', () => {
+  test('category as object {id} resolves', async () => {
+    const product = await productAdminService.createProduct({
+      ...validBase(),
+      category: { id: fruitCategory.id },
+    } as never);
+    expect(product.categoryId).toBe(fruitCategory.id);
+  });
+
+  test('category as object {externalId} resolves', async () => {
+    const product = await productAdminService.createProduct({
+      ...validBase(),
+      category: { externalId: 'ERP-CAT-MAP-1' },
+    } as never);
+    expect(product.categoryId).toBe(dairyCategory.id);
+  });
+
+  test('category as string UUID resolves', async () => {
+    const product = await productAdminService.createProduct({
+      ...validBase(),
+      category: fruitCategory.id,
+    } as never);
+    expect(product.categoryId).toBe(fruitCategory.id);
+  });
+
+  test('category as string slug resolves', async () => {
+    const product = await productAdminService.createProduct({
+      ...validBase(),
+      category: 'mapping-dairy',
+    } as never);
+    expect(product.categoryId).toBe(dairyCategory.id);
+  });
+
+  test('inactive category is rejected for new products', async () => {
+    const repository = AppDataSource.getRepository(Category);
+    const inactive = await repository.save(
+      repository.create({ name: 'Inactive Cat', slug: 'inactive-cat', isActive: false })
+    );
+    await expect(
+      productAdminService.createProduct({ ...validBase(), categoryId: inactive.id } as never)
+    ).rejects.toMatchObject({ statusCode: 400, message: expect.stringContaining('inactive') });
+  });
+
+  test('updateProduct without any category field keeps the current category', async () => {
+    const product = await productAdminService.createProduct({
+      ...validBase(),
+      categorySlug: 'mapping-fruits',
+    } as never);
+    const updated = await productAdminService.updateProduct(product.id, { basePrice: 55 } as never);
+    expect(updated.categoryId).toBe(fruitCategory.id);
+    expect(Number(updated.basePrice)).toBe(55);
   });
 });
