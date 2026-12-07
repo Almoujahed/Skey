@@ -9,6 +9,7 @@ import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
 import { ValidationError, NotFoundError, PriceChangedError } from '../../utils/errors';
+import { SELECTABLE_PAYMENT_METHODS } from '../../config/paymentPolicy';
 import { deductStock, restoreStock, withStockLock, recordSale, voidSale } from './inventoryPort';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
@@ -45,7 +46,10 @@ export const VALID_ORDER_STATUSES = [
 // is collected on delivery. No online payment gateway or webhook is
 // integrated, so accepting any other method would record an unverified
 // payment as paid.
-export const SUPPORTED_PAYMENT_METHODS = ['cash'];
+// Acceptable methods come from the payment policy (SKEY STORE PAYMENT
+// POLICY) — today that is cash-on-delivery only; electronic methods stay
+// rejected until their status flips to 'enabled'.
+export const SUPPORTED_PAYMENT_METHODS: string[] = [...SELECTABLE_PAYMENT_METHODS];
 
 export interface OrderItemInput {
   productId: string;

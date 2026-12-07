@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { orderService, VALID_ORDER_STATUSES } from '../services/business/orderService';
+import { PAYMENT_POLICY } from '../config/paymentPolicy';
 import { ValidationError } from '../utils/errors';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -200,11 +201,21 @@ export const getOrderStatuses = async (_req: Request, res: Response, next: NextF
 
 export const getPaymentMethods = async (_req: Request, res: Response, next: NextFunction) => {
   try {
+    // SKEY STORE PAYMENT POLICY: all four methods are documented; only
+    // 'enabled' ones are selectable and accepted by POST /orders.
     res.json({
       success: true,
       data: {
-        methods: [{ code: 'cash', name: 'Cash on Delivery', isActive: true }],
-        note: "Only 'cash' has defined system behavior (payment status stays 'pending'). Any other paymentMethod value passes through without gateway integration.",
+        methods: PAYMENT_POLICY.map((m) => ({
+          code: m.code,
+          name: m.name,
+          nameAr: m.nameAr,
+          isActive: m.status === 'enabled', // backward-compatible field
+          status: m.status,
+          selectable: m.selectable,
+          customerNote: m.customerNote,
+        })),
+        note: 'Only methods with status "enabled" can be used at checkout. Electronic methods are pending their providers and are rejected by the API until activated.',
       },
     });
   } catch (error) {

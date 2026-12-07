@@ -304,22 +304,32 @@ export default function Checkout({ cart, cartTotal, user, clearCart }) {
             </p>
           ) : (
             <div className="payment-methods">
-              {paymentMethods.map(method => (
-                <label
-                  key={method.code}
-                  className={`payment-method ${paymentMethod === method.code ? 'selected' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={method.code}
-                    checked={paymentMethod === method.code}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                  />
-                  <span className="payment-icon">{method.code === 'cash' ? '💵' : '💳'}</span>
-                  <span>{method.name}</span>
-                </label>
-              ))}
+              {paymentMethods.map(method => {
+                const enabled = method.status === 'enabled' && method.selectable !== false;
+                return (
+                  <label
+                    key={method.code}
+                    className={`payment-method ${paymentMethod === method.code ? 'selected' : ''} ${enabled ? '' : 'disabled'}`}
+                    style={enabled ? undefined : { opacity: 0.6, cursor: 'not-allowed' }}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={method.code}
+                      disabled={!enabled}
+                      checked={paymentMethod === method.code}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                    />
+                    <span className="payment-icon">{method.code === 'cash' ? '💵' : '💳'}</span>
+                    <span>
+                      {method.nameAr || method.name}
+                      {enabled
+                        ? method.code === 'cash' ? ' (نقدي)' : ''
+                        : ` — ${method.customerNote || 'غير متاح حالياً'}`}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           )}
 
