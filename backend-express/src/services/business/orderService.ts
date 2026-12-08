@@ -8,9 +8,12 @@ import { ShoppingCart } from '../../models/ShoppingCart';
 import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
-import { ValidationError, NotFoundError, PriceChangedError } from '../../utils/errors';
+import crypto from 'crypto';
+import { ValidationError, NotFoundError, PriceChangedError, ConflictError } from '../../utils/errors';
 import { SELECTABLE_PAYMENT_METHODS } from '../../config/paymentPolicy';
+import { IdempotencyKey } from '../../models/IdempotencyKey';
 import { deductStock, restoreStock, withStockLock, recordSale, voidSale } from './inventoryPort';
+import { paymentService } from './paymentService';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
 
@@ -70,6 +73,13 @@ export interface CreateOrderInput {
   items: OrderItemInput[];
   couponCode?: string;
   notes?: string;
+  /**
+   * Optional client-generated idempotency key (Idempotency-Key header).
+   * Replays with the same key + payload return the original order; the same
+   * key with a different payload is rejected (409). Safe against double
+   * submits and network retries.
+   */
+  idempotencyKey?: string;
 }
 
 export interface UpdateOrderStatusInput {
@@ -139,6 +149,25 @@ export class OrderService {
 
   async createOrder(input: CreateOrderInput): Promise<Order> {
     const { userId, addressId, paymentMethod, couponCode, notes, items } = input;
+    const idempotencyKey = input.idempotencyKey?.trim().slice(0, 128) || undefined;
+    const requestHash = crypto
+      .createHash('sha256')
+      .update(JSON.stringify({ userId, addressId, paymentMethod, couponCode, notes, items }))
+      .digest('hex');
+
+    // Idempotent replay: same key + same payload → the original order.
+    if (idempotencyKey) {
+      const seen = await AppDataSource.getRepository(IdempotencyKey).findOne({
+        where: { key: idempotencyKey, userId },
+      });
+      if (seen) {
+        if (seen.requestHash !== requestHash) {
+          throw new ConflictError('Idempotency key was already used with a different request');
+        }
+        const original = await orderRepo().findOne({ where: { id: seen.orderId } });
+        if (original) return original;
+      }
+    }
 
     if (!items || items.length === 0) {
       throw new ValidationError('Order items are required');
@@ -288,6 +317,40 @@ export class OrderService {
       });
 
       await orderRepository.save(order);
+
+      // Payment ledger: one pending row per order (COD today). Delivery never
+      // marks it paid — collection/reconciliation does (PaymentService).
+      await paymentService.createPaymentForOrder(manager, {
+        orderId: order.id,
+        method: paymentMethod === 'cash' ? 'cod' : paymentMethod,
+        amount: Number(order.total),
+        currency: 'YER',
+        idempotencyKey: idempotencyKey ? `order-${idempotencyKey}` : undefined,
+      });
+
+      // Claim the idempotency key inside the transaction; a raced duplicate
+      // hits the unique constraint and receives the original order instead.
+      if (idempotencyKey) {
+        try {
+          await manager.getRepository(IdempotencyKey).save(
+            manager.getRepository(IdempotencyKey).create({
+              key: idempotencyKey,
+              userId,
+              requestHash,
+              orderId: order.id,
+            })
+          );
+        } catch (error: any) {
+          const raced = await AppDataSource.getRepository(IdempotencyKey).findOne({
+            where: { key: idempotencyKey, userId },
+          });
+          if (raced) {
+            const original = await orderRepo().findOne({ where: { id: raced.orderId } });
+            if (original) return original;
+          }
+          throw error;
+        }
+      }
 
       await orderHistoryRepository.save({
         orderId: order.id,

@@ -49,6 +49,7 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
     const userId = (req as any).user?.userId;
     const { addressId, paymentMethod, couponCode, notes } = req.body;
     const items = req.body.items;
+    const idempotencyKey = (req.header('idempotency-key') || '').trim().slice(0, 128) || undefined;
 
     const order = await orderService.createOrder({
       userId,
@@ -57,9 +58,11 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
       couponCode,
       notes,
       items,
+      idempotencyKey,
     });
 
-    res.status(201).json({
+    const status = idempotencyKey ? 200 : 201;
+    res.status(status).json({
       success: true,
       data: order,
       message: 'Order placed successfully',

@@ -33,3 +33,19 @@
 
 - `tests/orderPaymentMethod.test.ts` — رفض الوسائل غير المفعّلة وقبول COD.
 - `tests/paymentPolicy.test.ts` — سلامة السياسة (4 وسائل، cash وحيدة enabled/selectable).
+- `tests/paymentSystem.test.ts` — دفتر المدفوعات + التدقيق + idempotency: COD (إنشاء/تحصيل
+  idempotent/التسليم لا يدفع/الطلبات القديمة)، التحويل البنكي (مرجع فريد/تقديم/اعتماد/رفض/
+  منع الازدواج)، idempotency الطلبات، Webhooks الموقّعة وتكرارها، رفض MEPS وهو غير مهيأ.
+
+## المعمارية المنفذة (M2)
+
+Checkout → PaymentService → (COD | مطابقة بنكية يدوية | MEPS Adapter خامل) → Ledger + Audit.
+
+- الجداول الجديدة: `payments` (دفتر، صف لكل محاولة)، `payment_audit` (تدقيق غير قابل للتعديل)،
+  `idempotency_keys` (مفاتيح إعادة الإرسال الآمنة).
+- ملف الإنتاج: `scripts/migration-m2-payment-system.sql` — **معروض للمراجعة، لم يُنفذ على
+  Production**. SQLite المحلي تديره `synchronize` تلقائياً.
+- مسارات جديدة: `/api/v1/payments/bank-transfer/*`، `/api/v1/payments/webhooks/:provider`،
+  وتحت `/api/v1/admin/payments/*` (الدفعة/المطابقة/التحصيل/التدقيق).
+- MEPS: `src/services/payments/mepsAdapter.ts` — خامل؛ يبدأ العمل فقط بعد اعتمادات التاجر
+  (`MEPS_API_KEY`، `MEPS_WEBHOOK_SECRET`) ووثائق API الرسمية.
