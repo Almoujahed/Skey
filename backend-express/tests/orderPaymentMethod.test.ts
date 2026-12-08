@@ -100,3 +100,4 @@ describe('OrderService.createOrder payment-method guard', () => {
     ).rejects.toMatchObject(EXPECT_400);
   });
 });
+export {};

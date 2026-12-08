@@ -270,3 +270,4 @@ describe('category object & string contract (built storefront shape)', () => {
     expect(Number(updated.basePrice)).toBe(55);
   });
 });
+export {};

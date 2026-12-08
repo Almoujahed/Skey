@@ -91,3 +91,4 @@ describe('verifyRefreshToken', () => {
     expect(() => verifyRefreshToken(accessToken)).toThrow('Invalid token type');
   });
 });
+export {};

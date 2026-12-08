@@ -145,3 +145,4 @@ describe('ProductAdminService.deleteProduct validation', () => {
     await expect(service.deleteProduct('xyz')).rejects.toMatchObject(EXPECT_400);
   });
 });
+export {};

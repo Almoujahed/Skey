@@ -28,7 +28,6 @@ const { Category } = require('../src/models/Category');
 const { Product } = require('../src/models/Product');
 const { Payment } = require('../src/models/Payment');
 const { PaymentAudit } = require('../src/models/PaymentAudit');
-const { IdempotencyKey } = require('../src/models/IdempotencyKey');
 
 let userId: string;
 let addressId: string;
@@ -397,3 +396,4 @@ describe('Ledger integrity', () => {
     expect(auditCount).toBeGreaterThan(0);
   });
 });
+export {};

@@ -67,3 +67,4 @@ describe('POST /api/v1/categories (public collection)', () => {
     expect(res.status).toBe(200);
   });
 });
+export {};

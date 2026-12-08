@@ -74,7 +74,7 @@ export class Payment {
   @Column({ name: 'provider_ref', type: 'varchar', length: 120, nullable: true })
   providerRef!: string | null;
 
-  @Column({ name: 'idempotency_key', type: 'varchar', length: 120, nullable: true })
+  @Column({ name: 'idempotency_key', type: 'varchar', length: 120, nullable: true, unique: true })
   idempotencyKey!: string | null;
 
   @Column({ name: 'failure_reason', type: 'text', nullable: true })

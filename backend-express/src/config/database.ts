@@ -78,11 +78,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_brands_external_id     ON brands (external_
 `;
 
 // M2: payment system (ledger + audit + idempotency). Mirrors
-// scripts/migration-m2-payment-system.sql exactly.
+// scripts/migration-m2-payment-system.sql (v2) exactly — uuid PKs with
+// gen_random_uuid() defaults, uuid FKs matching orders(id), now() defaults,
+// and the idempotency_keys shape the TypeORM entity expects.
 const PAYMENT_SYSTEM_DDL = `
 CREATE TABLE IF NOT EXISTS payments (
-  "id"              varchar PRIMARY KEY NOT NULL,
-  "order_id"        varchar NOT NULL REFERENCES orders ("id"),
+  "id"              uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+  "order_id"        uuid NOT NULL REFERENCES orders ("id"),
   "method"          varchar(30)  NOT NULL,
   "status"          varchar(20)  NOT NULL DEFAULT 'pending',
   "amount"          decimal(10,2) NOT NULL,
@@ -92,12 +94,12 @@ CREATE TABLE IF NOT EXISTS payments (
   "provider_ref"    varchar(120) NULL,
   "idempotency_key" varchar(120) NULL,
   "failure_reason"  text NULL,
-  "verified_by"     varchar NULL,
-  "verified_at"     timestamp NULL,
+  "verified_by"     uuid NULL,
+  "verified_at"     timestamptz NULL,
   "status_history"  text NULL,
   "metadata"        text NULL,
-  "created_at"      timestamp NOT NULL,
-  "updated_at"      timestamp NOT NULL,
+  "created_at"      timestamp NOT NULL DEFAULT now(),
+  "updated_at"      timestamp NOT NULL DEFAULT now(),
   "deleted_at"      timestamp NULL
 );
 CREATE INDEX IF NOT EXISTS idx_payments_order   ON payments ("order_id");
@@ -106,37 +108,53 @@ CREATE INDEX IF NOT EXISTS idx_payments_method  ON payments ("method");
 CREATE UNIQUE INDEX IF NOT EXISTS uq_payments_ref         ON payments ("reference_code");
 CREATE UNIQUE INDEX IF NOT EXISTS uq_payments_idempotency ON payments ("idempotency_key");
 CREATE TABLE IF NOT EXISTS payment_audit (
-  "id"          varchar PRIMARY KEY NOT NULL,
-  "payment_id"  varchar NOT NULL REFERENCES payments ("id"),
+  "id"          uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+  "payment_id"  uuid NOT NULL REFERENCES payments ("id"),
   "action"      varchar(40) NOT NULL,
   "from_status" varchar(20) NULL,
   "to_status"   varchar(20) NULL,
-  "actor_id"    varchar NULL,
+  "actor_id"    uuid NULL,
   "actor_type"  varchar(20) NOT NULL,
   "amount"      decimal(10,2) NULL,
   "note"        text NULL,
-  "created_at"  timestamp NOT NULL
+  "created_at"  timestamp NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_payment_audit_payment ON payment_audit ("payment_id");
 CREATE INDEX IF NOT EXISTS idx_payment_audit_created ON payment_audit ("created_at");
 CREATE TABLE IF NOT EXISTS idempotency_keys (
-  "key"          varchar NOT NULL,
-  "user_id"      varchar NOT NULL,
+  "id"           uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+  "key"          varchar(128) NOT NULL,
+  "user_id"      uuid NOT NULL,
   "request_hash" varchar(64) NOT NULL,
-  "order_id"     varchar NOT NULL REFERENCES orders ("id"),
-  "created_at"   timestamp NOT NULL,
-  PRIMARY KEY ("key")
+  "order_id"     uuid NOT NULL REFERENCES orders ("id"),
+  "created_at"   timestamp NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS idx_idem_user ON idempotency_keys ("user_id");
+CREATE UNIQUE INDEX IF NOT EXISTS uq_idem_user_key ON idempotency_keys ("user_id", "key");
+CREATE INDEX        IF NOT EXISTS idx_idem_user    ON idempotency_keys ("user_id");
 `;
+
+/**
+ * Payment DDL self-heal is OPT-IN and defaults OFF. Absent, empty, or any
+ * value other than the literal string 'true' keeps it OFF — the protection
+ * can never be bypassed by a missing variable. In production the payment
+ * schema comes from scripts/migration-m2-payment-system.sql (run manually,
+ * after approval), never from automatic DDL at boot.
+ */
+const paymentSelfHealEnabled = (): boolean => process.env.PAYMENT_SCHEMA_SELF_HEAL === 'true';
 
 const applySchemaSelfHeal = async (): Promise<void> => {
   if (dataSourceOptions.type === 'sqlite') {
     return; // dev database is managed by synchronize
   }
   await AppDataSource.query(SCHEMA_SELF_HEAL_DDL);
-  await AppDataSource.query(PAYMENT_SYSTEM_DDL);
-  console.log('✅ Schema self-heal applied (external_id columns + payment system verified)');
+  // M2 payment DDL: gated (see paymentSelfHealEnabled). Production default is
+  // OFF — no automatic DDL in production; the migration file is the only path.
+  if (paymentSelfHealEnabled()) {
+    await AppDataSource.query(PAYMENT_SYSTEM_DDL);
+    console.log('✅ Payment schema self-heal applied (PAYMENT_SCHEMA_SELF_HEAL=true)');
+  } else {
+    console.log('⏭️  Payment schema self-heal skipped (PAYMENT_SCHEMA_SELF_HEAL is not "true"; expected to exist via scripts/migration-m2-payment-system.sql)');
+  }
 };
 
 export const initializeDatabase = async (): Promise<DataSource> => {

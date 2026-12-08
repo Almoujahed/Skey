@@ -12,6 +12,10 @@ import {
 import { User } from './User';
 
 const isSqlite = process.env.DB_TYPE === 'sqlite';
+// DB_SPATIAL=off degrades PostGIS geography columns to text for environments
+// without the extension (embedded test clusters). Production (Neon/PostGIS)
+// leaves this unset and keeps real geography columns.
+const spatialOff = process.env.DB_SPATIAL === 'off';
 
 @Entity('user_addresses')
 @Index(['userId'])
@@ -79,7 +83,7 @@ export class UserAddress {
   @Column({ type: 'decimal', precision: 11, scale: 8, nullable: true })
   longitude: number | null;
 
-  @Column(isSqlite ? { type: 'text', nullable: true } : { type: 'geography', spatialFeatureType: 'Point', srid: 4326, nullable: true })
+  @Column(isSqlite || spatialOff ? { type: 'text', nullable: true } : { type: 'geography', spatialFeatureType: 'Point', srid: 4326, nullable: true })
   location: any | null;
 
   @Column({ type: 'text', nullable: true, name: 'delivery_instructions' })

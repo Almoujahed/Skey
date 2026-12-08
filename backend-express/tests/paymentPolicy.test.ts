@@ -37,3 +37,4 @@ describe('SKEY STORE PAYMENT POLICY', () => {
     expect(SUPPORTED_PAYMENT_METHODS).toEqual(['cash']);
   });
 });
+export {};

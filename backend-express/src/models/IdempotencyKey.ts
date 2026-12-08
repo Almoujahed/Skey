@@ -7,7 +7,7 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 
  * duplicate gets the original order back instead of a second charge.
  */
 @Entity('idempotency_keys')
-@Index(['userId'])
+@Index(['userId', 'key'], { unique: true })
 export class IdempotencyKey {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

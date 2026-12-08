@@ -170,3 +170,4 @@ describe('warehouse service — demo mode', () => {
     await expect(warehouseService.getWarehouseStock('bad-id')).rejects.toThrow('valid UUID');
   });
 });
+export {};

@@ -22,7 +22,7 @@ process.env.NODE_ENV = 'development'; // synchronize=true so schema is created o
 process.env.JWT_SECRET = 'inventory-pg-test-secret';
 if (TEST_PG_URL) {
   process.env.DATABASE_URL = TEST_PG_URL;
-  delete process.env.DB_TYPE;
+  process.env.DB_TYPE = 'postgres'; // explicit: dotenv (.env may carry DB_TYPE=sqlite) must not win
   delete process.env.DB_FILE;
 }
 
@@ -70,6 +70,17 @@ const describePg = TEST_PG_URL ? describe : describe.skip;
 describePg('inventory lifecycle on PostgreSQL', () => {
   beforeAll(async () => {
     await AppDataSource.initialize();
+    // M2: order creation writes to the payment ledger — apply the migration
+    // file after synchronize so the ledger tables exist (production parity).
+    const { Client } = require('pg');
+    const fs = require('fs');
+    const path = require('path');
+    const c = new Client({ connectionString: process.env.DATABASE_URL });
+    await c.connect();
+    await c.query(
+      fs.readFileSync(path.join(__dirname, '..', 'scripts', 'migration-m2-payment-system.sql'), 'utf8')
+    );
+    await c.end();
     const user = await AppDataSource.getRepository(User).save(
       AppDataSource.getRepository(User).create({
         email: `pg-inv-${Date.now()}@example.com`,
@@ -169,3 +180,4 @@ describePg('inventory lifecycle on PostgreSQL', () => {
     expect(await stockOf(product.id)).toBe(5);
   });
 });
+export {};

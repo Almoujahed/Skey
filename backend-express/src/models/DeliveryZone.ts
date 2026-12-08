@@ -4,6 +4,10 @@ import {
 } from 'typeorm'
 
 const isSqlite = process.env.DB_TYPE === 'sqlite'
+// DB_SPATIAL=off degrades PostGIS geography columns to text for environments
+// without the extension (embedded test clusters). Production (Neon/PostGIS)
+// leaves this unset and keeps real geography columns.
+const spatialOff = process.env.DB_SPATIAL === 'off'
 
 @Entity('delivery_zones')
 @Index(['name'], { unique: true })
@@ -18,7 +22,7 @@ export class DeliveryZone {
   @Column({ type: 'text', nullable: true })
   description?: string
 
-  @Column(isSqlite ? { type: 'text', nullable: true } : { type: 'geography', spatialFeatureType: 'Polygon', srid: 4326, nullable: true })
+  @Column(isSqlite || spatialOff ? { type: 'text', nullable: true } : { type: 'geography', spatialFeatureType: 'Polygon', srid: 4326, nullable: true })
   boundary?: any
 
   @Column({ name: 'base_fee', type: 'decimal', precision: 10, scale: 2, default: 0 })

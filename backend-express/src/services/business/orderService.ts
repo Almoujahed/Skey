@@ -410,8 +410,19 @@ export class OrderService {
         throw new ValidationError('Order cannot be cancelled at this stage');
       }
 
-      order.status = 'cancelled';
-      await orderRepository.save(order);
+      // Atomic guarded transition: the row cancels only if it is still
+      // pending/confirmed at update time. A raced concurrent cancellation gets
+      // affected=0 and its whole transaction aborts — stock is restored
+      // exactly once.
+      const cancelled = await orderRepository
+        .createQueryBuilder()
+        .update(Order)
+        .set({ status: 'cancelled' })
+        .where("id = :id AND status IN ('pending', 'confirmed')", { id: order.id })
+        .execute();
+      if (cancelled.affected !== 1) {
+        throw new ValidationError('Order cannot be cancelled at this stage');
+      }
 
       // Stock was committed at order creation — return it on cancellation.
       for (const item of order.items) {
@@ -570,12 +581,32 @@ export class OrderService {
         throw new NotFoundError('Order not found');
       }
 
-      const previousStatus = order.status;
-      order.status = status as any;
+      // Atomic status write: the row transitions only if it still holds the
+      // status we read. Under a race the loser re-reads: same target →
+      // idempotent no-op (all effect flags below stay false); different → 409.
+      const setData: Record<string, unknown> = { status: status as any, updatedAt: new Date() };
+      if (status === 'delivered') setData.deliveredAt = new Date();
+      const transition = await orderRepository
+        .createQueryBuilder()
+        .update(Order)
+        .set(setData)
+        .where('id = :id AND status = :previous', { id, previous: order.status })
+        .execute();
 
-      if (status === 'delivered') {
-        order.deliveredAt = new Date();
+      let previousStatus = order.status;
+      if (transition.affected !== 1) {
+        const current = await orderRepository.findOne({ where: { id } });
+        if (!current) throw new NotFoundError('Order not found');
+        if (current.status !== status) {
+          throw new ConflictError(
+            `Order status changed concurrently to '${current.status}' — re-read and retry`
+          );
+        }
+        previousStatus = current.status;
+        order.deliveredAt = current.deliveredAt;
       }
+      order.status = status as any;
+      if (setData.deliveredAt) order.deliveredAt = setData.deliveredAt as Date;
 
       // Stock was committed at order creation — status transitions never
       // deduct. Restore exactly once on the first transition into
@@ -607,8 +638,6 @@ export class OrderService {
           await voidSale(manager, item.productId, item.quantity);
         }
       }
-
-      await orderRepository.save(order);
 
       await orderHistoryRepository.save({
         orderId: order.id,

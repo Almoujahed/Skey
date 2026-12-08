@@ -357,3 +357,4 @@ describe('inventory lifecycle', () => {
     delete process.env.SKEY_MODE;
   });
 });
+export {};

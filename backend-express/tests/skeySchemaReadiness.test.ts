@@ -1,9 +1,3 @@
-const {
-  getSchemaReadinessReport,
-  assertSkeySchemaReady,
-} = require('../src/repositories/skey/skeySchemaConfig');
-const { SkeyUnavailableError } = require('../src/utils/errors');
-
 describe('Skey schema readiness guard', () => {
   const originalEnv = process.env;
 
@@ -88,3 +82,4 @@ describe('Skey schema readiness guard', () => {
     expect(() => assertReady()).not.toThrow();
   });
 });
+export {};

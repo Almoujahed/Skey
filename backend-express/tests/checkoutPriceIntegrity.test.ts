@@ -144,3 +144,4 @@ describe('checkout price integrity', () => {
     ).rejects.toMatchObject({ code: 'PRICE_CHANGED' });
   });
 });
+export {};

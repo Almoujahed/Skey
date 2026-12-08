@@ -15,7 +15,6 @@ const { AppDataSource } = require('../src/config/database');
 const { centralSyncService } = require('../src/services/business/centralSyncService');
 const { Category } = require('../src/models/Category');
 const { Product } = require('../src/models/Product');
-const { Brand } = require('../src/models/Brand');
 
 const EXPECT_400 = { statusCode: 400, code: 'VALIDATION_ERROR' };
 const EXPECT_409 = { statusCode: 409, code: 'CONFLICT' };
@@ -186,3 +185,4 @@ describe('central id acceptance', () => {
     expect(Number(product.basePrice)).toBe(7.5);
   });
 });
+export {};

@@ -93,6 +93,12 @@ export class PaymentService {
     }
   }
 
+  /** Portable unique-violation detection (PostgreSQL SQLSTATE 23505 / SQLite message). */
+  private isUniqueViolation(error: unknown): boolean {
+    const e = error as { code?: string; message?: string } | null;
+    return !!e && (e.code === '23505' || /UNIQUE constraint failed/i.test(String(e.message ?? '')));
+  }
+
   // ── creation ──────────────────────────────────────────────────────────────
 
   /**
@@ -128,20 +134,35 @@ export class PaymentService {
     if (existing) return existing;
 
     const method = input.method as PaymentMethod;
-    const saved = await repository.save(
-      repository.create({
-        orderId: input.orderId,
-        method,
-        status: 'pending',
-        amount: input.amount,
-        currency: input.currency ?? 'YER',
-        idempotencyKey: input.idempotencyKey ?? null,
-        referenceCode: method === 'bank_transfer' ? generateReferenceCode() : null,
-        statusHistory: JSON.stringify([
-          { from: null, to: 'pending', at: new Date().toISOString(), by: null, reason: 'payment created' },
-        ]),
-      })
-    );
+    let saved: Payment;
+    try {
+      saved = await repository.save(
+        repository.create({
+          orderId: input.orderId,
+          method,
+          status: 'pending',
+          amount: input.amount,
+          currency: input.currency ?? 'YER',
+          idempotencyKey: input.idempotencyKey ?? null,
+          referenceCode: method === 'bank_transfer' ? generateReferenceCode() : null,
+          statusHistory: JSON.stringify([
+            { from: null, to: 'pending', at: new Date().toISOString(), by: null, reason: 'payment created' },
+          ]),
+        })
+      );
+    } catch (error) {
+      // Concurrent same-key creation: uq_payments_idempotency lets exactly one
+      // row win; the loser returns the winner's row instead of crashing.
+      if (input.idempotencyKey && this.isUniqueViolation(error)) {
+        const winner = await repository
+          .createQueryBuilder('p')
+          .where('p.idempotencyKey = :k', { k: input.idempotencyKey })
+          .withDeleted()
+          .getOne();
+        if (winner) return winner;
+      }
+      throw error;
+    }
     await this.writeAudit(manager, {
       paymentId: saved.id,
       action: 'created',
@@ -270,16 +291,54 @@ export class PaymentService {
       }
 
       this.assertAmountMatches(payment, amount, 'Collected amount');
-      this.applyTransition(payment, 'paid', input.collectorId, 'cash collected on delivery');
-      payment.verifiedBy = input.collectorId;
-      payment.verifiedAt = new Date();
-      if (input.idempotencyKey) payment.idempotencyKey = input.idempotencyKey;
-      const saved = await repository.save(payment);
+
+      // Atomic guarded transition (concurrency-safe on PostgreSQL READ
+      // COMMITTED): the transition applies only if the row is still in a
+      // collectable status at update time. A raced collector gets affected=0
+      // and falls through to the idempotent path below — never double-records.
+      const history: unknown[] = payment.statusHistory ? JSON.parse(payment.statusHistory) : [];
+      history.push({
+        from: payment.status,
+        to: 'paid',
+        at: new Date().toISOString(),
+        by: input.collectorId,
+        reason: 'cash collected on delivery',
+      });
+      const result = await repository
+        .createQueryBuilder()
+        .update(Payment)
+        .set({
+          status: 'paid',
+          statusHistory: JSON.stringify(history),
+          verifiedBy: input.collectorId,
+          verifiedAt: new Date(),
+          ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+        })
+        .where("id = :id AND status IN ('pending', 'processing')", { id: payment.id })
+        .execute();
+
+      if (result.affected !== 1) {
+        const current = await repository.findOne({ where: { id: payment.id } });
+        if (current?.status === 'paid') {
+          await this.writeAudit(manager, {
+            paymentId: current.id,
+            action: 'duplicate_ignored',
+            actorType: 'user',
+            actorId: input.collectorId,
+            amount,
+            note: 'concurrent cash collection collapsed into the winning row',
+          });
+          return current;
+        }
+        throw new ConflictError(`Payment cannot be collected while '${current?.status ?? 'unknown'}'`);
+      }
+
+      const saved = (await repository.findOne({ where: { id: payment.id } }))!;
 
       await this.writeAudit(manager, {
         paymentId: saved.id,
         action: 'collected',
-        fromStatus: 'pending',
+        fromStatus: payment.status,
         toStatus: 'paid',
         actorType: 'user',
         actorId: input.collectorId,
@@ -334,20 +393,43 @@ export class PaymentService {
         throw new ConflictError(`Transfer cannot be submitted while payment is '${payment.status}'`);
       }
 
-      this.applyTransition(payment, 'under_review', input.userId, 'transfer details submitted');
-      payment.metadata = JSON.stringify({
-        bankName: input.bankName.trim(),
-        senderName: input.senderName.trim(),
-        receiptImageUrl: input.receiptImageUrl ?? null, // evidence, NOT proof
-        note: input.note ?? null,
-        submittedAt: new Date().toISOString(),
+      // Atomic guarded transition: only a still-pending row may move to
+      // under_review; a raced duplicate submission gets affected=0 → 409.
+      const history: unknown[] = payment.statusHistory ? JSON.parse(payment.statusHistory) : [];
+      history.push({
+        from: payment.status,
+        to: 'under_review',
+        at: new Date().toISOString(),
+        by: input.userId,
+        reason: 'transfer details submitted',
       });
-      const saved = await repository.save(payment);
+      const result = await repository
+        .createQueryBuilder()
+        .update(Payment)
+        .set({
+          status: 'under_review',
+          statusHistory: JSON.stringify(history),
+          metadata: JSON.stringify({
+            bankName: input.bankName.trim(),
+            senderName: input.senderName.trim(),
+            receiptImageUrl: input.receiptImageUrl ?? null, // evidence, NOT proof
+            note: input.note ?? null,
+            submittedAt: new Date().toISOString(),
+          }),
+        })
+        .where("id = :id AND status = 'pending'", { id: payment.id })
+        .execute();
+      if (result.affected !== 1) {
+        const current = await repository.findOne({ where: { id: payment.id } });
+        throw new ConflictError(`Transfer cannot be submitted while payment is '${current?.status ?? 'unknown'}'`);
+      }
+
+      const saved = (await repository.findOne({ where: { id: payment.id } }))!;
 
       await this.writeAudit(manager, {
         paymentId: saved.id,
         action: 'submitted',
-        fromStatus: 'pending',
+        fromStatus: payment.status,
         toStatus: 'under_review',
         actorType: 'user',
         actorId: input.userId,
@@ -371,10 +453,34 @@ export class PaymentService {
       if (payment.status !== 'under_review') {
         throw new ConflictError(`Only payments under review can be approved (current: '${payment.status}')`);
       }
-      this.applyTransition(payment, 'paid', input.adminId, input.note ?? 'bank transfer reconciled');
-      payment.verifiedBy = input.adminId;
-      payment.verifiedAt = new Date();
-      const saved = await repository.save(payment);
+
+      // Atomic guarded transition: exactly one concurrent approval can win the
+      // row; the loser gets affected=0 → 409 instead of a double-paid ledger.
+      const history: unknown[] = payment.statusHistory ? JSON.parse(payment.statusHistory) : [];
+      history.push({
+        from: payment.status,
+        to: 'paid',
+        at: new Date().toISOString(),
+        by: input.adminId,
+        reason: input.note ?? 'bank transfer reconciled',
+      });
+      const result = await repository
+        .createQueryBuilder()
+        .update(Payment)
+        .set({
+          status: 'paid',
+          statusHistory: JSON.stringify(history),
+          verifiedBy: input.adminId,
+          verifiedAt: new Date(),
+        })
+        .where("id = :id AND status = 'under_review'", { id: payment.id })
+        .execute();
+      if (result.affected !== 1) {
+        const current = await repository.findOne({ where: { id: payment.id } });
+        throw new ConflictError(`Only payments under review can be approved (current: '${current?.status ?? 'unknown'}')`);
+      }
+
+      const saved = (await repository.findOne({ where: { id: payment.id } }))!;
 
       await this.writeAudit(manager, {
         paymentId: saved.id,
@@ -401,9 +507,32 @@ export class PaymentService {
       if (payment.status !== 'under_review') {
         throw new ConflictError(`Only payments under review can be rejected (current: '${payment.status}')`);
       }
-      this.applyTransition(payment, 'rejected', input.adminId, input.reason.trim());
-      payment.failureReason = input.reason.trim();
-      const saved = await repository.save(payment);
+
+      // Atomic guarded transition (same concurrency protection as approval).
+      const history: unknown[] = payment.statusHistory ? JSON.parse(payment.statusHistory) : [];
+      history.push({
+        from: payment.status,
+        to: 'rejected',
+        at: new Date().toISOString(),
+        by: input.adminId,
+        reason: input.reason.trim(),
+      });
+      const result = await repository
+        .createQueryBuilder()
+        .update(Payment)
+        .set({
+          status: 'rejected',
+          statusHistory: JSON.stringify(history),
+          failureReason: input.reason.trim(),
+        })
+        .where("id = :id AND status = 'under_review'", { id: payment.id })
+        .execute();
+      if (result.affected !== 1) {
+        const current = await repository.findOne({ where: { id: payment.id } });
+        throw new ConflictError(`Only payments under review can be rejected (current: '${current?.status ?? 'unknown'}')`);
+      }
+
+      const saved = (await repository.findOne({ where: { id: payment.id } }))!;
 
       await this.writeAudit(manager, {
         paymentId: saved.id,
