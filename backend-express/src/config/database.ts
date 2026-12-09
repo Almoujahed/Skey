@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { DataSource } from 'typeorm';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -58,6 +59,79 @@ if (isSqlite) {
     connectionTimeoutMillis: parseInt(process.env.DB_CONNECTION_TIMEOUT || '2000', 10),
   };
 }
+
+// ── Phase 1A: fail-closed Production guard ──────────────────────────────────
+// The known Production Neon target is identified by a SHA-256 fingerprint of
+// "<host>:<database>" — never by printing or storing the hostname/URL here.
+// Local/non-production processes (NODE_ENV !== 'production') are REFUSED:
+//   1. unconditionally, when the target fingerprint matches Production;
+//   2. for any other PostgreSQL target, unless LOCAL_PG_CONFIRMED equals the
+//      exact sha256("<host>:<database>") fingerprint of the intended target.
+// There is deliberately NO global ALLOW_PROD_DATABASE-style bypass: unlocking
+// a non-production target requires a fingerprint paired to that exact target,
+// and the Production fingerprint block cannot be unlocked at all.
+export const KNOWN_PRODUCTION_FINGERPRINTS: string[] = [
+  'acda2197b3d0262e930f93da701f95bab946673eb3b1416e8bd07bdaf3ec57cf',
+  '77924e5f0c3ec85b0aa2cae61ef44034f0abcead47fc7f9d7aef762dc5421296',
+];
+
+const pgTargetFingerprint = (host: string, database: string): string =>
+  crypto.createHash('sha256').update(`${host}:${database}`).digest('hex');
+
+export const assertPgConnectionAllowed = (input: {
+  nodeEnv: string | undefined;
+  type: string;
+  host: string;
+  database: string;
+  confirmedFingerprint?: string | undefined;
+  knownProductionFingerprints?: string[];
+}): void => {
+  if (input.type !== 'postgres') return; // SQLite local development is the default and unaffected
+  if (input.nodeEnv === 'production') return; // Vercel production/staging runtime keeps working unchanged
+  const known = input.knownProductionFingerprints ?? KNOWN_PRODUCTION_FINGERPRINTS;
+  const fp = pgTargetFingerprint(input.host, input.database);
+  if (known.includes(fp)) {
+    throw new Error(
+      'FAIL-CLOSED: refused to open a local/non-production connection to the production database ' +
+        '(target fingerprint matched). This block is unconditional and cannot be overridden.'
+    );
+  }
+  if (input.confirmedFingerprint !== fp) {
+    throw new Error(
+      'FAIL-CLOSED: local PostgreSQL connections require LOCAL_PG_CONFIRMED set to the ' +
+        'sha256("<host>:<database>") fingerprint of the intended target. Set it deliberately ' +
+        'only after verifying the target is not production.'
+    );
+  }
+};
+
+const guardCurrentConfig = (): void => {
+  if (dataSourceOptions.type !== 'postgres') return;
+  let host: string;
+  let database: string;
+  if (databaseUrl) {
+    let parsed: URL;
+    try {
+      parsed = new URL(databaseUrl);
+    } catch {
+      throw new Error('FAIL-CLOSED: DATABASE_URL is not parseable; refusing to guess the target.');
+    }
+    host = parsed.hostname;
+    database = parsed.pathname.replace(/^\//, '') || 'postgres';
+  } else {
+    host = process.env.DB_HOST || 'localhost';
+    database = process.env.DB_NAME || 'blinkit';
+  }
+  assertPgConnectionAllowed({
+    nodeEnv: process.env.NODE_ENV,
+    type: 'postgres',
+    host,
+    database,
+    confirmedFingerprint: process.env.LOCAL_PG_CONFIRMED,
+  });
+};
+
+guardCurrentConfig(); // evaluated at module load, before any connection can be created
 
 export const AppDataSource = new DataSource(dataSourceOptions);
 
@@ -140,7 +214,7 @@ CREATE INDEX        IF NOT EXISTS idx_idem_user    ON idempotency_keys ("user_id
  * schema comes from scripts/migration-m2-payment-system.sql (run manually,
  * after approval), never from automatic DDL at boot.
  */
-const paymentSelfHealEnabled = (): boolean => process.env.PAYMENT_SCHEMA_SELF_HEAL === 'true';
+export const paymentSelfHealEnabled = (): boolean => process.env.PAYMENT_SCHEMA_SELF_HEAL === 'true';
 
 const applySchemaSelfHeal = async (): Promise<void> => {
   if (dataSourceOptions.type === 'sqlite') {
@@ -158,6 +232,7 @@ const applySchemaSelfHeal = async (): Promise<void> => {
 };
 
 export const initializeDatabase = async (): Promise<DataSource> => {
+  guardCurrentConfig(); // re-check: env may have been mutated after module load
   if (!AppDataSource.isInitialized) {
     await AppDataSource.initialize();
     await applySchemaSelfHeal();

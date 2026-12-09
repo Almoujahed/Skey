@@ -104,6 +104,11 @@ const submitTransfer = (payment: any, amount: number) =>
 beforeAll(async () => {
   // Point the app at the real server FIRST, then load the modules (env is read at module load).
   process.env.DATABASE_URL = CONFIG.dbs.service;
+  // Phase 1A guard: local dev PostgreSQL requires the exact target fingerprint.
+  process.env.LOCAL_PG_CONFIRMED = nodeCrypto
+    .createHash('sha256')
+    .update(`127.0.0.1:${new URL(CONFIG.dbs.service).pathname.slice(1)}`)
+    .digest('hex');
   ({ AppDataSource } = require('../src/config/database'));
   ({ orderService } = require('../src/services/business/orderService'));
   ({ paymentService } = require('../src/services/business/paymentService'));

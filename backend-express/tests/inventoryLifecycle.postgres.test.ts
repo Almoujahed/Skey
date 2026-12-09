@@ -24,6 +24,12 @@ if (TEST_PG_URL) {
   process.env.DATABASE_URL = TEST_PG_URL;
   process.env.DB_TYPE = 'postgres'; // explicit: dotenv (.env may carry DB_TYPE=sqlite) must not win
   delete process.env.DB_FILE;
+  // Phase 1A guard: local dev PostgreSQL requires the exact target fingerprint.
+  const target = new URL(TEST_PG_URL);
+  process.env.LOCAL_PG_CONFIRMED = require('crypto')
+    .createHash('sha256')
+    .update(`${target.hostname}:${target.pathname.slice(1)}`)
+    .digest('hex');
 }
 
 const { AppDataSource } = require('../src/config/database');
