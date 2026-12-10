@@ -134,6 +134,44 @@ describe('Integration contract — products & categories (existing services)', (
     );
   });
 
+  test('admin path accepts snake_case category_id (UUID) — ERP sync contract alignment', async () => {
+    const cat = await centralSyncService.upsertCategory({ externalId: uid('ERP-C'), name: 'Snake UUID', isActive: true });
+    const prod = await productAdminService.createProduct({
+      sku: uid('SKU'), name: 'Snake UUID P', basePrice: 9, unit: 'piece',
+      category_id: cat.category.id,
+    } as any);
+    expect(prod.categoryId).toBe(cat.category.id);
+  });
+
+  test('admin path maps non-UUID category_id to categoryExternalId lookup', async () => {
+    const ext = uid('ERP-C');
+    const cat = await centralSyncService.upsertCategory({ externalId: ext, name: 'Snake Ext', isActive: true });
+    const prod = await productAdminService.createProduct({
+      sku: uid('SKU'), name: 'Snake Ext P', basePrice: 9, unit: 'piece',
+      category_id: ext,
+    } as any);
+    expect(prod.categoryId).toBe(cat.category.id);
+  });
+
+  test('admin path converts numeric category_id (e.g. ERP numeric id 123) to external lookup', async () => {
+    const cat = await centralSyncService.upsertCategory({ externalId: '123', name: 'Numeric Cat', isActive: true });
+    const prod = await productAdminService.createProduct({
+      sku: uid('SKU'), name: 'Numeric P', basePrice: 9, unit: 'piece',
+      category_id: 123,
+    } as any);
+    expect(prod.categoryId).toBe(cat.category.id);
+  });
+
+  test('admin path still rejects a payload with NO category field at all (400)', async () => {
+    await expectAppError(
+      productAdminService.createProduct({
+        sku: uid('SKU'), name: 'No Cat', basePrice: 9, unit: 'piece',
+      } as any),
+      400,
+      /categoryId is required/
+    );
+  });
+
   test('11. existing lookup contract remains stable (category by external id)', async () => {
     const ext = uid('ERP-C');
     await centralSyncService.upsertCategory({ externalId: ext, name: 'Lookup Cat', isActive: true });

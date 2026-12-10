@@ -61,12 +61,13 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 
 ## 5) حل التصنيفات في مسار الأدمن — أولوية صارمة
 
-الأولوية: ‏`categoryId` ← `categorySlug` ← `categoryExternalId` ← كائن `category` (‏`productAdminService.ts:resolveCategoryIdentifier`).
+الأولوية: ‏`categoryId` ← `categorySlug` ← `categoryExternalId` ← كائن `category` (‏`productAdminService.ts:resolveCategoryIdentifier` — مشتركة بين الإنشاء والتحديث).
 
+- **يُقبل snake_case أيضاً**: ‏`category_id` و`category_external_id` و`category_slug` — ويُقبل `category_id` **رقماً** (يُحوَّل لنص: UUID يُفهم كمعرف محلي، وغير UUID — مثل معرف ERP الرقمي `123` — يُفهم كـ `categoryExternalId`).
 - `categoryId` يجب أن يكون **UUID صالحاً** وإلا 400: ‏`categoryId must be a valid UUID — use categorySlug or categoryExternalId for non-UUID identifiers`.
-- **`category` كنص صريح يقبل UUID أو slug فقط — لا يقبل ERP External ID مباشرة** (:335-341). معرف ERP يُرسل في `categoryExternalId`.
+- **`category` كنص صريح يقبل UUID أو slug فقط — لا يقبل ERP External ID مباشرة** (:335-341). معرف ERP يُرسل في `categoryExternalId` أو `category_id`.
 - غير الموجود ← ‏422 `CATEGORY_MAPPING_NOT_FOUND`؛ غير النشط ← 400 `references an inactive category` (مسار الأدمن).
-- عند غياب كل المرشحات ← 400: ‏`categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object` (:582).
+- عند غياب كل المرشحات ← 400: ‏`categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object (or snake_case category_id / category_external_id / category_slug)`، ويُسجَّل الخادم **أسماء الحقول المستلمة فقط** (بلا قيم) لتشخيص الحمولة.
 - **ملاحظة توثيقية**: عبارة `Categories must be valid` **غير موجودة في الكود الحالي** (بحث شامل = لا نتائج).
 - **ثبّتنا الفجوة وأُغلقت**: مسار central-sync يفرض الآن نشاط التصنيف مثل مسار الأدمن تماماً (`inactive synced category` = 400).
 

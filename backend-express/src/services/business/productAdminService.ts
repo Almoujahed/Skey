@@ -324,10 +324,29 @@ export class ProductAdminService {
     categorySlug?: unknown;
     categoryExternalId?: unknown;
     category?: unknown;
+    category_id?: unknown;
+    category_slug?: unknown;
+    category_external_id?: unknown;
   }): Promise<string | undefined> {
-    let rawId = input?.categoryId;
-    let rawSlug = input?.categorySlug;
-    let rawExternal = input?.categoryExternalId;
+    // Contract alignment with central-sync: accept snake_case aliases and
+    // numeric ERP identifiers (converted to string, never UUID-coerced).
+    const str = (v: unknown): unknown =>
+      typeof v === 'number' && Number.isFinite(v) ? String(v) : v;
+    let rawId = str(input?.categoryId);
+    let rawSlug = str(input?.categorySlug ?? input?.category_slug);
+    let rawExternal = str(input?.categoryExternalId ?? input?.category_external_id);
+
+    // Snake-case category_id: UUID → local categoryId; non-UUID (e.g. numeric
+    // ERP category id) → central categoryExternalId lookup.
+    const snakeCatId = str(input?.category_id);
+    const snakePresent = snakeCatId !== undefined && snakeCatId !== null && snakeCatId !== '';
+    if (snakePresent) {
+      if (typeof snakeCatId === 'string' && UUID_RE.test(snakeCatId)) {
+        if (rawId === undefined || rawId === null || rawId === '') rawId = snakeCatId;
+      } else if (rawExternal === undefined || rawExternal === null || rawExternal === '') {
+        rawExternal = snakeCatId;
+      }
+    }
 
     // Case C — the built storefront's product contract carries a nested
     // `category` (object or plain string). Extract the identifier from it
@@ -340,9 +359,12 @@ export class ProductAdminService {
         else rawSlug = rawSlug ?? rawCategory;
       } else if (typeof rawCategory === 'object' && !Array.isArray(rawCategory)) {
         const c = rawCategory as Record<string, unknown>;
-        if (c.id !== undefined && c.id !== null && c.id !== '') rawId = rawId ?? c.id;
-        if (c.externalId !== undefined && c.externalId !== null && c.externalId !== '') rawExternal = rawExternal ?? c.externalId;
-        if (c.slug !== undefined && c.slug !== null && c.slug !== '') rawSlug = rawSlug ?? c.slug;
+        const cId = str(c.id);
+        const cExt = str(c.externalId ?? c.external_id ?? c.category_id);
+        const cSlug = str(c.slug);
+        if (cId !== undefined && cId !== null && cId !== '') rawId = rawId ?? cId;
+        if (cExt !== undefined && cExt !== null && cExt !== '') rawExternal = rawExternal ?? cExt;
+        if (cSlug !== undefined && cSlug !== null && cSlug !== '') rawSlug = rawSlug ?? cSlug;
       } else {
         throw new ValidationError('category must be a string or an object with id/externalId/slug');
       }
@@ -353,6 +375,11 @@ export class ProductAdminService {
     const hasSlug = present(rawSlug);
     const hasExternal = present(rawExternal);
     if (!hasId && !hasSlug && !hasExternal) {
+      // Field names only (never values): lets operators see the exact payload
+      // shape an external sync client sent when category resolution fails.
+      console.warn(
+        `⚠️ Category reference missing in product payload; received field names: ${Object.keys(input ?? {}).join(', ')}`
+      );
       return undefined;
     }
 
@@ -579,7 +606,7 @@ export class ProductAdminService {
     // validation errors never touch the database (matches previous order).
     const categoryId = await this.resolveCategoryIdentifier(input);
     if (!categoryId) {
-      throw new ValidationError('categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object');
+      throw new ValidationError('categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object (or snake_case category_id / category_external_id / category_slug)');
     }
 
     // Stock ownership: initial stock is a local-truth write — refuse it when
