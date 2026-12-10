@@ -1,0 +1,84 @@
+# Skey ERP ↔ Skey Store — API Contract (Phase 2B)
+
+> المصدر الوحيد للمعلومات هنا هو **الكود الحالي الفعلي**. كل مثال JSON ملتقط من الاستجابات الحقيقية أو مستخرج من serializers فعلية. لا يوجد في هذا الملف أي وصف لميزة مستقبلية على أنها موجودة.
+
+## 1) نموذج الاستجابة الموحّد
+
+النجاح:
+```json
+{"success":true,"data":{ ... },"meta":{ ... }}
+```
+الفشل (موحّد عبر `src/middleware/errorHandler.ts:26-27`):
+```json
+{"success":false,"error":{"code":"NOT_FOUND","message":"Product not found"}}
+```
+
+## 2) المعرّفات — فصل صارم
+
+| المعرّف | النوع | أين | ملاحظات |
+|---|---|---|---|
+| Internal ID | UUID v4 | ‏`id` في كل الكيانات | خاص بالمتجر، **لا يُستبدل أبداً** بمعرف ERP |
+| ERP External ID | نص أو رقم ≤ 100 | عمود `external_id` | يُضبط **مرة واحدة** ولا يُعاد ربطه بقيمة أخرى (‏`centralSyncService.ts:103-112`) |
+| SKU | نص ≤ 100 | عمود `sku` | فريد بين غير المحذوف (فهرس جزئي `Product.ts:20` + فحص خدمي) |
+| Category Internal | UUID | ‏`categories.id` | يُحل منه الربط داخلياً |
+| Category External | نص ≤ 100 | ‏`categories.external_id` | **الحقل الصحيح لمعرف تصنيف ERP** |
+
+## 3) قراءة الكتالوج (علنية — بلا مصادقة)
+
+| Endpoint | Method | الوصف |
+|---|---|---|
+| `/api/v1/products?page=&limit=` | GET | قائمة المنتجات |
+| `/api/v1/products/search?q=` | GET | بحث |
+| `/api/v1/products/:uuid` أو `/products/:slug` | GET | تفاصيل (يُجرّب UUID أولاً) |
+| `/api/v1/products/:id/price` | GET | السعر الفعّال |
+| `/api/v1/products/:id/stock` | GET | المخزون |
+| `/api/v1/categories` | GET | الأصناف (متضمنة `parentId`) |
+| `/api/v1/categories/:uuid/products` | GET | منتجات تصنيف |
+| `/api/v1/brands` | GET | العلامات |
+
+**Pagination عبر Headers**: ‏`X-Total-Count` و ‏`X-Page-Count` + وسائط `?page=&limit=`.
+
+أمثلة حقيقية ملتقطة:
+```json
+GET /api/v1/products/.../price  →  {"success":true,"data":{"productId":"b494b355-…","price":45}}
+GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b355-…","stock":0}}
+404 → {"success":false,"error":{"code":"NOT_FOUND","message":"Product not found"}}
+```
+
+## 4) المزامنة المركزية (ERP → Store) — JWT Admin اليوم
+
+| Endpoint | Method | الجسم | ملاحظات |
+|---|---|---|---|
+| `/api/v1/central-sync/upsert` | POST | `{entity:"category"\|"product"\|"brand", records:[…]}` | يستقبل دفعات؛ يطابق ثم يُنشئ/يحدّث |
+| `/api/v1/central-sync/lookup` | GET | `?entity=&externalId=` | يدعم فقط `category` و`product` و`brand` |
+
+**أسماء الحقول المقبولة فعلاً في سجل المنتج** (camel و snake):
+`externalId` أو `id` (نص/رقم ≤100) • `sku` • `name` • `unit` • `categoryId`/`category_id` • `categoryExternalId` • `brandExternalId` • `basePrice`/`price`/`regular_price` • `salePrice`/`sale_price` • `stockQuantity`/`stock_quantity` • `slug` • `isActive` • `nameAr` • `description`.
+
+**قواعد مطابقة المنتج**: ‏① `externalId` ثم احتياطياً `sku`؛ ② لا تكرار عند إعادة الإرسال؛ ③ **الإنشاء يتطلب مرجع تصنيف** (`categoryExternalId` أو `categoryId`) — ‏`centralSyncService.ts:351-354`؛ ④ التحديث لا يتطلبه؛ ⑤ من دون `sku` ولا معرف مركزي: ‏400 `product record needs at least a sku or a central id`.
+
+**قواعد مطابقة التصنيف**: ‏① `externalId` ثم احتياطياً `slug`؛ ② يلزم `name` أو `externalId`؛ ③ **الهد التسلسلي غير مدعوم — لا يوجد `parentExternalId`** (مزامنة مسطّحة حالياً).
+
+## 5) حل التصنيفات في مسار الأدمن — أولوية صارمة
+
+الأولوية: ‏`categoryId` ← `categorySlug` ← `categoryExternalId` ← كائن `category` (‏`productAdminService.ts:resolveCategoryIdentifier`).
+
+- `categoryId` يجب أن يكون **UUID صالحاً** وإلا 400: ‏`categoryId must be a valid UUID — use categorySlug or categoryExternalId for non-UUID identifiers`.
+- **`category` كنص صريح يقبل UUID أو slug فقط — لا يقبل ERP External ID مباشرة** (:335-341). معرف ERP يُرسل في `categoryExternalId`.
+- غير الموجود ← ‏422 `CATEGORY_MAPPING_NOT_FOUND`؛ غير النشط ← 400 `references an inactive category` (مسار الأدمن).
+- عند غياب كل المرشحات ← 400: ‏`categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object` (:582).
+- **ملاحظة توثيقية**: عبارة `Categories must be valid` **غير موجودة في الكود الحالي** (بحث شامل = لا نتائج).
+- **فجوة مثبتة**: مسار central-sync يربط التصنيفات غير النشطة (لا فحص isActive هناك) بينما مسار الأدمن يرفضها.
+
+## 6) المصادقة والنطاقات (Phase 1 — مستقلة عن JWT)
+
+- مفاتيح خدمات عبر env فقط؛ **معطلة افتراضياً** وكل مسارات `/api/v1/integration/*` ترد 503 `SERVICE_AUTH_DISABLED` وهي معطلة.
+- التفعيل: `SERVICE_AUTH_ENABLED=true` + `SERVICE_API_KEYS=[{"name","key≥16","scopes":[…]}]`.
+- الرأس: `X-API-Key: …` أو `Authorization: Bearer …`. توكن JWT بشري **يُرفض** (401).
+- `GET /api/v1/integration/health` يتطلب scope ‏`integration:health` (نقطة تحقق، لا تقرأ بيانات).
+
+## 7) ما لا يوجد حتى الآن (صراحة)
+
+- **لا يوجد عقد معتمد لمزامنة الطلبات**: لا endpoint لاستعلام برقم الطلب، ولا تصدير، ولا idempotency خارجية.
+- **لا يوجد تفعيل تلقائي لمزامنة الأسعار**: القراءة الحيّة من ERP وTTL الكاش (5 ثوانٍ للسعر) موجودتان، لكن لا webhook/polling ولا آلية دفع من ERP. وأي كتابة سعر/مخزون عبر `upsertProduct` تمر بحارس `assertLocalStockAuthority()` الذي **يرفضها في وضع `SKEY_MODE=skey`** (`inventoryPort.ts:24-29`) — أي أن نمط نقل السعر عبر هذا المسار في وضع الإنتاج يحتاج قراراً معمارياً قبل Phase 3.
+- مزامنة الأصناف لا تدعم الآباء (بند 4 أعلاه).
