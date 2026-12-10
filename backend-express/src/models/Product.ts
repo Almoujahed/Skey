@@ -114,6 +114,9 @@ export class Product {
   @Column({ type: 'int', default: 0, name: 'stock_quantity' })
   stockQuantity: number;
 
+  @Column({ name: 'price_version', type: 'varchar', length: 64, nullable: true })
+  priceVersion?: string | null
+
   @Column({ type: 'int', default: 10, name: 'low_stock_threshold' })
   lowStockThreshold: number;
 

@@ -162,3 +162,4 @@ describe('Gap 4 — order integration read-model', () => {
     expect(filtered.orders.every((o: any) => o.status === 'delivered')).toBe(true);
   });
 });
+export {};

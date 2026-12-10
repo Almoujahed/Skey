@@ -29,3 +29,4 @@ export { Driver } from './Driver';
 export { DriverAssignment } from './DriverAssignment';
 export { Banner } from './Banner';
 export { ImageAsset } from './ImageAsset';
+export { InventoryMovement } from './InventoryMovement';

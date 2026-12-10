@@ -57,7 +57,7 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 
 **قواعد مطابقة المنتج**: ‏① `externalId` ثم احتياطياً `sku`؛ ② لا تكرار عند إعادة الإرسال؛ ③ **الإنشاء يتطلب مرجع تصنيف** (`categoryExternalId` أو `categoryId`) — ‏`centralSyncService.ts:351-354`؛ ④ التحديث لا يتطلبه؛ ⑤ من دون `sku` ولا معرف مركزي: ‏400 `product record needs at least a sku or a central id`.
 
-**قواعد مطابقة التصنيف**: ‏① `externalId` ثم احتياطياً `slug`؛ ② يلزم `name` أو `externalId`؛ ③ **الهد التسلسلي غير مدعوم — لا يوجد `parentExternalId`** (مزامنة مسطّحة حالياً).
+**قواعد مطابقة التصنيف**: ‏① `externalId` ثم احتياطياً `slug`؛ ② يلزم `name` أو `externalId`؛ ③ **يدعم `parentExternalId` (و`parent_id`)** — يحل الأب عبر external_id للتصنيف المزامن، ويرفض الأب غير الموجود والربط الذاتي والدورات المباشرة.
 
 ## 5) حل التصنيفات في مسار الأدمن — أولوية صارمة
 
@@ -68,7 +68,7 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 - غير الموجود ← ‏422 `CATEGORY_MAPPING_NOT_FOUND`؛ غير النشط ← 400 `references an inactive category` (مسار الأدمن).
 - عند غياب كل المرشحات ← 400: ‏`categoryId is required — provide categoryId (UUID), categorySlug, categoryExternalId, or a category object` (:582).
 - **ملاحظة توثيقية**: عبارة `Categories must be valid` **غير موجودة في الكود الحالي** (بحث شامل = لا نتائج).
-- **فجوة مثبتة**: مسار central-sync يربط التصنيفات غير النشطة (لا فحص isActive هناك) بينما مسار الأدمن يرفضها.
+- **ثبّتنا الفجوة وأُغلقت**: مسار central-sync يفرض الآن نشاط التصنيف مثل مسار الأدمن تماماً (`inactive synced category` = 400).
 
 ## 6) المصادقة والنطاقات (Phase 1 — مستقلة عن JWT)
 
@@ -79,6 +79,5 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 
 ## 7) ما لا يوجد حتى الآن (صراحة)
 
-- **لا يوجد عقد معتمد لمزامنة الطلبات**: لا endpoint لاستعلام برقم الطلب، ولا تصدير، ولا idempotency خارجية.
+- **استعلام وتصدير الطلبات للقراءة أصبح متاحاً**: `GET /api/v1/integration/orders` (تصدير بفلاتر `status/dateFrom/dateTo/page/limit`) و`/orders/by-number/:orderNumber` و`/orders/:id` — كلها بنطاق خدمة `orders:read` فقط وعلى بيانات المتجر. **لا يوجد بعد**: تصدير آلي لـ ERP (push)، أو idempotency خارجية، أو ربط `erp_reference` بـ ERP فعلي.
 - **لا يوجد تفعيل تلقائي لمزامنة الأسعار**: القراءة الحيّة من ERP وTTL الكاش (5 ثوانٍ للسعر) موجودتان، لكن لا webhook/polling ولا آلية دفع من ERP. وأي كتابة سعر/مخزون عبر `upsertProduct` تمر بحارس `assertLocalStockAuthority()` الذي **يرفضها في وضع `SKEY_MODE=skey`** (`inventoryPort.ts:24-29`) — أي أن نمط نقل السعر عبر هذا المسار في وضع الإنتاج يحتاج قراراً معمارياً قبل Phase 3.
-- مزامنة الأصناف لا تدعم الآباء (بند 4 أعلاه).

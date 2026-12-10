@@ -1,5 +1,6 @@
 import { EntityManager } from 'typeorm';
 import { Product } from '../../models/Product';
+import { InventoryMovement } from '../../models/InventoryMovement';
 import { ValidationError } from '../../utils/errors';
 import { SKEY_ENABLED, isSkeyProductionMode } from '../../config/skeyDatabase';
 
@@ -76,13 +77,21 @@ const syncInStockFlag = async (manager: EntityManager, productId: string): Promi
 export const deductStock = async (
   manager: EntityManager,
   productId: string,
-  quantity: number
+  quantity: number,
+  opts?: { source?: string; referenceId?: string | null }
 ): Promise<void> => {
   // Fail loudly (never deduct silently) when Skey ERP owns inventory but no
   // ERP stock adapter is active: an unverified local deduction is worse than
   // a clear refusal.
   assertLocalStockAuthority();
   const qty = assertPositiveInteger(quantity);
+  const product = await manager.getRepository(Product).findOne({
+    where: { id: productId },
+    ...(process.env.DB_TYPE !== 'sqlite' ? { lock: { mode: 'pessimistic_write' as const } } : {}),
+  });
+  if (!product) throw new ValidationError(`Product ${productId} not found`);
+  const stockBefore = Number(product.stockQuantity);
+
   const result = await manager
     .getRepository(Product)
     .createQueryBuilder()
@@ -95,6 +104,17 @@ export const deductStock = async (
   if (!result.affected) {
     throw new ValidationError(`Insufficient stock for product ${productId}`);
   }
+  await manager.getRepository(InventoryMovement).save(
+    manager.getRepository(InventoryMovement).create({
+      productId,
+      kind: 'deduct',
+      quantity: qty,
+      stockBefore,
+      stockAfter: stockBefore - qty,
+      source: opts?.source ?? 'stock.deduct',
+      referenceId: opts?.referenceId ?? null,
+    })
+  );
   console.log(`📦 STOCK_MOVEMENT kind=deduct productId=${productId} quantity=${qty}`);
   await syncInStockFlag(manager, productId);
 };
@@ -107,10 +127,17 @@ export const deductStock = async (
 export const restoreStock = async (
   manager: EntityManager,
   productId: string,
-  quantity: number
+  quantity: number,
+  opts?: { source?: string; referenceId?: string | null }
 ): Promise<void> => {
   assertLocalStockAuthority();
   const qty = assertPositiveInteger(quantity);
+  const product = await manager.getRepository(Product).findOne({
+    where: { id: productId },
+    ...(process.env.DB_TYPE !== 'sqlite' ? { lock: { mode: 'pessimistic_write' as const } } : {}),
+  });
+  if (!product) throw new ValidationError(`Product ${productId} not found`);
+  const stockBefore = Number(product.stockQuantity);
   await manager
     .getRepository(Product)
     .createQueryBuilder()
@@ -118,6 +145,17 @@ export const restoreStock = async (
     .set({ stockQuantity: () => `stock_quantity + ${qty}` })
     .where('id = :id', { id: productId })
     .execute();
+  await manager.getRepository(InventoryMovement).save(
+    manager.getRepository(InventoryMovement).create({
+      productId,
+      kind: 'restore',
+      quantity: qty,
+      stockBefore,
+      stockAfter: stockBefore + qty,
+      source: opts?.source ?? 'stock.restore',
+      referenceId: opts?.referenceId ?? null,
+    })
+  );
   console.log(`📦 STOCK_MOVEMENT kind=restore productId=${productId} quantity=${qty}`);
   await syncInStockFlag(manager, productId);
 };

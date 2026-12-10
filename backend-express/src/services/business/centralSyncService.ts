@@ -389,6 +389,7 @@ export class CentralSyncService {
     );
     const salePrice = optionalNumber(record.salePrice ?? record.sale_price, 'salePrice', 0);
     const stockQuantity = optionalNumber(record.stockQuantity ?? record.stock_quantity, 'stockQuantity', 0);
+    const priceVersion = optionalString(record.priceVersion ?? record.price_version, 'priceVersion', 64);
 
     if (product) {
       touchExternalId(product, externalId);
@@ -397,6 +398,7 @@ export class CentralSyncService {
       if (basePrice !== undefined) product.basePrice = basePrice;
       if (salePrice !== undefined) product.salePrice = salePrice;
       if (stockQuantity !== undefined) product.stockQuantity = stockQuantity;
+      if (priceVersion !== undefined) product.priceVersion = priceVersion;
       if (categoryId !== undefined) product.categoryId = categoryId ?? product.categoryId;
       if (brandId !== undefined) product.brandId = brandId;
       if (typeof record.isActive === 'boolean') product.isActive = record.isActive;
@@ -428,6 +430,7 @@ export class CentralSyncService {
         basePrice,
         salePrice: salePrice ?? null,
         stockQuantity: stockQuantity ?? 0,
+        priceVersion: priceVersion ?? null,
         unit: optionalString(record.unit, 'unit', 50) ?? 'piece',
         isActive: typeof record.isActive === 'boolean' ? record.isActive : true,
       })

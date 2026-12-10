@@ -83,6 +83,9 @@ export class Order {
   @Column({ name: 'delivered_at', type: process.env.DB_TYPE === 'sqlite' ? 'datetime' : 'timestamptz', nullable: true })
   deliveredAt?: Date
 
+  @Column({ name: 'erp_reference', type: 'varchar', length: 100, nullable: true, unique: true })
+  erpReference?: string | null
+
   @OneToMany(() => OrderItem, (item) => item.order, { cascade: true })
   items!: OrderItem[]
 

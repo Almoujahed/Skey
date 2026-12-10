@@ -286,7 +286,7 @@ export class OrderService {
       // insufficient, so orders can never leave partial deductions.
       deductions.sort((a, b) => a.productId.localeCompare(b.productId));
       for (const deduction of deductions) {
-        await deductStock(manager, deduction.productId, deduction.quantity);
+        await deductStock(manager, deduction.productId, deduction.quantity, { source: 'order.create' });
       }
 
       const deliveryFee = subtotal > 25 ? 0 : 4.99;
@@ -426,7 +426,7 @@ export class OrderService {
 
       // Stock was committed at order creation — return it on cancellation.
       for (const item of order.items) {
-        await restoreStock(manager, item.productId, item.quantity);
+        await restoreStock(manager, item.productId, item.quantity, { source: 'order.cancel', referenceId: order.id });
       }
 
       await orderHistoryRepository.save({
@@ -617,7 +617,7 @@ export class OrderService {
         previousStatus !== 'returned';
       if (restoresStock) {
         for (const item of order.items) {
-          await restoreStock(manager, item.productId, item.quantity);
+          await restoreStock(manager, item.productId, item.quantity, { source: `order.status.${status}`, referenceId: order.id });
         }
       }
 
