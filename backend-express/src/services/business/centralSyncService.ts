@@ -46,6 +46,29 @@ const centralIdOf = (record: Record<string, unknown>): string | undefined => {
   return value;
 };
 
+// Central records may carry their own updatedAt/lastModified timestamp. A
+// replayed/stale event must not overwrite newer local state. Clock skew
+// between ERP and the store is absorbed by a tolerance window; only writes
+// older than that window are skipped. No schema change — Product/Category
+// already carry updatedAt.
+const CENTRAL_STALE_TOLERANCE_MS = 5 * 60 * 1000;
+
+const recordTimestamp = (record: Record<string, unknown>): number | null => {
+  const raw = record.updatedAt ?? record.updated_at ?? record.lastModified ?? record.last_modified;
+  if (raw === undefined || raw === null || raw === '') return null;
+  const ts = typeof raw === 'number' ? raw : Date.parse(String(raw));
+  if (Number.isNaN(ts)) throw new ValidationError('updatedAt must be a valid date or timestamp');
+  return ts;
+};
+
+const isStaleCentralWrite = (record: Record<string, unknown>, entityUpdatedAt: Date | undefined): boolean => {
+  const ts = recordTimestamp(record);
+  if (ts === null) return false;
+  const current = entityUpdatedAt instanceof Date ? entityUpdatedAt.getTime() : NaN;
+  if (!Number.isFinite(current)) return false;
+  return ts + CENTRAL_STALE_TOLERANCE_MS < current;
+};
+
 const optionalString = (value: unknown, field: string, max: number): string | undefined => {
   if (value === undefined || value === null) return undefined;
   if (typeof value !== 'string') {
@@ -153,12 +176,30 @@ export class CentralSyncService {
 
     const repository = AppDataSource.getRepository(Category);
 
+    // Hierarchy support: link a synced child to its synced parent via the
+    // parent's central id. The parentId column already exists — no schema change.
+    const parentExternalId =
+      optionalString(record.parentExternalId, 'parentExternalId', 100) ??
+      (record.parent_id !== undefined ? optionalString(record.parent_id, 'parent_id', 100) : undefined);
+    let resolvedParentId: string | null | undefined = undefined;
+    if (parentExternalId) {
+      const parent = await findByExternalId(Category, parentExternalId);
+      if (!parent || parent.deletedAt) {
+        throw new ValidationError(`parentExternalId '${parentExternalId}' does not reference an existing synced category`);
+      }
+      resolvedParentId = parent.id;
+    }
+
     let category = externalId ? await findByExternalId(Category, externalId) : null;
     if (!category && slugInput) {
       category = await findByField(Category, 'slug', slugInput);
     }
 
     if (category) {
+      if (isStaleCentralWrite(record, category.updatedAt)) {
+        // Replay of an already-superseded central event: keep newer local state.
+        return { category, action: 'updated' };
+      }
       touchExternalId(category, externalId);
       if (name) category.name = name;
       if (record.nameAr !== undefined) category.nameAr = optionalString(record.nameAr, 'nameAr', 100) ?? null;
@@ -166,6 +207,16 @@ export class CentralSyncService {
       if (record.isActive !== undefined) {
         if (typeof record.isActive !== 'boolean') throw new ValidationError('isActive must be a boolean');
         category.isActive = record.isActive;
+      }
+      if (resolvedParentId !== undefined && resolvedParentId !== category.parentId) {
+        if (resolvedParentId === category.id) {
+          throw new ValidationError('a category cannot be its own parent');
+        }
+        const newParent = await repository.findOne({ where: { id: resolvedParentId } });
+        if (newParent && newParent.parentId === category.id) {
+          throw new ValidationError('circular parent relationship detected');
+        }
+        category.parentId = resolvedParentId;
       }
       restoreIfDeleted(category);
       const saved = await repository.save(category);
@@ -190,6 +241,7 @@ export class CentralSyncService {
         slug,
         description: optionalString(record.description, 'description', 10_000) ?? null,
         isActive: typeof record.isActive === 'boolean' ? record.isActive : true,
+        parentId: resolvedParentId ?? null,
       })
     );
     await invalidateCategoryCaches();
@@ -260,6 +312,9 @@ export class CentralSyncService {
           `categoryExternalId '${centralCategoryId}' does not reference an existing synced category`
         );
       }
+      if (!category.isActive) {
+        throw new ValidationError(`categoryExternalId '${centralCategoryId}' references an inactive synced category`);
+      }
       return category.id;
     }
 
@@ -270,6 +325,9 @@ export class CentralSyncService {
       const category = await AppDataSource.getRepository(Category).findOne({ where: { id: localCategoryId } });
       if (!category) {
         throw new ValidationError(`categoryId '${localCategoryId}' does not reference an existing category`);
+      }
+      if (!category.isActive) {
+        throw new ValidationError(`categoryId '${localCategoryId}' references an inactive category`);
       }
       return category.id;
     }
@@ -314,6 +372,11 @@ export class CentralSyncService {
     let product = externalId ? await findByExternalId(Product, externalId) : null;
     if (!product && sku) {
       product = await findByField(Product, 'sku', sku);
+    }
+
+    if (product && isStaleCentralWrite(record, product.updatedAt)) {
+      // Replay of an already-superseded central event: keep newer local state.
+      return { product, action: 'updated' };
     }
 
     const categoryId = await this.resolveCategoryId(record);

@@ -95,6 +95,7 @@ export const deductStock = async (
   if (!result.affected) {
     throw new ValidationError(`Insufficient stock for product ${productId}`);
   }
+  console.log(`📦 STOCK_MOVEMENT kind=deduct productId=${productId} quantity=${qty}`);
   await syncInStockFlag(manager, productId);
 };
 
@@ -117,6 +118,7 @@ export const restoreStock = async (
     .set({ stockQuantity: () => `stock_quantity + ${qty}` })
     .where('id = :id', { id: productId })
     .execute();
+  console.log(`📦 STOCK_MOVEMENT kind=restore productId=${productId} quantity=${qty}`);
   await syncInStockFlag(manager, productId);
 };
 

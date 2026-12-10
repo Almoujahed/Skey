@@ -111,7 +111,7 @@ describe('Integration contract — products & categories (existing services)', (
     );
   });
 
-  test('8. admin path rejects an inactive category; sync path currently links it (documented gap)', async () => {
+  test('8. both paths reject an inactive category (gap closed)', async () => {
     const ext = uid('ERP-C');
     const inactive = await centralSyncService.upsertCategory({ externalId: ext, name: 'Inactive Cat', isActive: false });
     // Admin path: enforced.
@@ -123,12 +123,15 @@ describe('Integration contract — products & categories (existing services)', (
       400,
       /references an inactive category/ // productAdminService.ts ensureActive
     );
-    // Central-sync path: NOT enforced today — records the actual behavior.
-    const linked = await centralSyncService.upsertProduct({
-      externalId: uid('ERP-P'), sku: uid('SKU'), name: 'Links Inactive', basePrice: 5,
-      categoryExternalId: ext,
-    });
-    expect(linked.product.categoryId).toBe(inactive.category.id);
+    // Central-sync path: enforced as well (previously linked it — gap closed).
+    await expectAppError(
+      centralSyncService.upsertProduct({
+        externalId: uid('ERP-P'), sku: uid('SKU'), name: 'Links Inactive', basePrice: 5,
+        categoryExternalId: ext,
+      }),
+      400,
+      /inactive synced category/
+    );
   });
 
   test('11. existing lookup contract remains stable (category by external id)', async () => {
