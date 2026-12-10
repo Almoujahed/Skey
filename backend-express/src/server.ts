@@ -128,6 +128,7 @@ import onyxSyncRoutes from './routes/onyxSyncRoutes';
 import adminCategoryRoutes from './routes/adminCategoryRoutes';
 import centralSyncRoutes from './routes/centralSyncRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import integrationRoutes from './routes/integrationRoutes';
 
 // Rate limiting: strict limiter for auth endpoints, general limiter for the rest of the API
 app.use(`${API_PREFIX}/auth`, authRateLimiter, authRoutes);
@@ -162,6 +163,9 @@ app.use(`${API_PREFIX}/shipping`, shippingRoutes);
 // Onyx external product sync (WordPress-style path used by the sync tool).
 // Final registered path: POST /api/v1/wp-json/onyx/v1/products
 app.use(`${API_PREFIX}/wp-json/onyx/v1/products`, onyxSyncRoutes);
+// Phase 1 — External service integration surface (independent service-key auth,
+// disabled by default; fails closed with 503 until SERVICE_AUTH_ENABLED=true).
+app.use(`${API_PREFIX}/integration`, integrationRoutes);
 
 // Serve React app for all non-API routes (SPA fallback)
 app.get('*', (req, res, next) => {
