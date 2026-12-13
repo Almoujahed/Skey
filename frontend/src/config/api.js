@@ -6,6 +6,11 @@
  *
  * Every response from the backend follows the envelope:
  *   { success: boolean, data?: any, meta?: any, error?: { code, message } }
+ *
+ * Session continuity: access tokens expire after 15m. On a 401 (non-auth
+ * endpoints), a single-flight silent refresh via POST /auth/refresh renews
+ * the pair and retries the original request once — no screen cut to /login
+ * while the refresh session is still valid.
  */
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '');
@@ -22,22 +27,38 @@ export function getToken() {
   return localStorage.getItem('token');
 }
 
+export function getRefreshToken() {
+  return localStorage.getItem('refreshToken');
+}
+
+export function setTokens({ token, refreshToken }) {
+  if (token) localStorage.setItem('token', token);
+  if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+}
+
 export function clearAuth() {
   localStorage.removeItem('token');
+  localStorage.removeItem('refreshToken');
   localStorage.removeItem('user');
 }
 
-/**
- * Low-level fetch wrapper. Throws ApiError on failure.
- * On 401 the token is cleared and the user is redirected to /login.
- */
-export async function apiFetch(path, { method = 'GET', body, auth = true } = {}) {
+const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+let refreshInFlight = null;
+let loginRedirectScheduled = false;
+
+const redirectToLogin = () => {
+  if (loginRedirectScheduled) return;
+  loginRedirectScheduled = true;
+  clearAuth();
+  if (!window.location.pathname.startsWith('/login')) {
+    window.location.href = '/login';
+  }
+};
+
+const performFetch = async (path, { method, body, token }) => {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (auth) {
-    const token = getToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-  }
+  if (token) headers['Authorization'] = `Bearer ${token}`;
 
   let res;
   try {
@@ -56,14 +77,54 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   } catch (parseErr) {
     payload = null;
   }
+  return { res, payload };
+};
+
+const refreshSession = () => {
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return null;
+    try {
+      const { res, payload } = await performFetch('/auth/refresh', {
+        method: 'POST',
+        body: { refreshToken },
+      });
+      if (!res.ok || !payload?.data?.token) return null;
+      setTokens(payload.data);
+      return payload.data.token;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+};
+
+/**
+ * Low-level fetch wrapper. Throws ApiError on failure.
+ * Silently refreshes an expired access token once on 401 before falling back
+ * to the login screen only when the refresh session itself is invalid.
+ */
+export async function apiFetch(path, { method = 'GET', body, auth = true, _retried = false } = {}) {
+  const isAuthEndpoint = AUTH_PATHS.some((p) => path.startsWith(p));
+  let { res, payload } = await performFetch(path, {
+    method,
+    body,
+    token: auth ? getToken() : null,
+  });
+
+  if (res.status === 401 && auth && !isAuthEndpoint && !_retried) {
+    const newToken = await refreshSession();
+    if (newToken) {
+      ({ res, payload } = await performFetch(path, { method, body, token: newToken, _retried: true }));
+    }
+  }
 
   if (!res.ok) {
-    if (res.status === 401 && auth) {
-      clearAuth();
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.href = '/login';
-        return payload;
-      }
+    if (res.status === 401 && auth && !isAuthEndpoint) {
+      redirectToLogin();
     }
     const err = (payload && payload.error) || {};
     const message = err.message || (res.status === 403 ? 'غير مصرح لك بهذه العملية' : `حدث خطأ (${res.status})`);

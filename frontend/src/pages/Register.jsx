@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiPost } from '../config/api';
+import { apiPost, setTokens } from '../config/api';
 
 export default function Register({ setUser }) {
   const [formData, setFormData] = useState({
@@ -39,7 +39,7 @@ export default function Register({ setUser }) {
         phone: formData.phone,
       });
 
-      localStorage.setItem('token', data.token);
+      setTokens(data);
       localStorage.setItem('user', JSON.stringify(data.user));
       setUser(data.user);
       navigate('/');

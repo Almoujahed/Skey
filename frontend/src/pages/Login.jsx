@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiPost } from '../config/api';
+import { apiPost, setTokens } from '../config/api';
 
 export default function Login({ setUser }) {
   const [email, setEmail] = useState('');
@@ -17,7 +17,7 @@ export default function Login({ setUser }) {
     try {
       const data = await apiPost('/auth/login', { email, password });
 
-      localStorage.setItem('token', data.token);
+      setTokens(data);
       localStorage.setItem('user', JSON.stringify(data.user));
       setUser(data.user);
       navigate(data.user?.role === 'admin' || data.user?.role === 'super_admin' ? '/admin' : '/');

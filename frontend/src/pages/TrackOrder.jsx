@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiGet } from '../config/api';
 
@@ -39,22 +39,30 @@ export default function TrackOrder() {
   const [trackingData, setTrackingData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const hasDataRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
+    let inFlight = false;
 
     const fetchTrackingData = async () => {
+      if (inFlight) return; // never overlap slow polls
+      inFlight = true;
       try {
         const data = await apiGet(`/orders/${orderId}/tracking`);
         if (!cancelled) {
+          hasDataRef.current = true;
           setTrackingData(data);
           setError(null);
         }
       } catch (err) {
-        if (!cancelled) {
+        // Keep the already-loaded tracking screen steady on transient poll
+        // errors — only surface a full-screen error before first data arrives.
+        if (!cancelled && !hasDataRef.current) {
           setError(err.message || 'تعذر الاتصال بخادم التتبع');
         }
       } finally {
+        inFlight = false;
         if (!cancelled) {
           setLoading(false);
         }
