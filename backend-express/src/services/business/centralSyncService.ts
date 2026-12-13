@@ -4,46 +4,30 @@ import { Product } from '../../models/Product';
 import { Brand } from '../../models/Brand';
 import { ValidationError, ConflictError } from '../../utils/errors';
 import { assertLocalStockAuthority } from './inventoryPort';
+import {
+  normalizeCentralIdentifier,
+  resolveCategoryUuid,
+  wouldCreateCategoryCycle,
+  isUniqueViolation,
+} from './categoryIdentityResolver';
 import { invalidatePattern } from '../skeyCache';
 import slugify from 'slugify';
 
-/**
- * Central record sync (INSERT / UPDATE / UPSERT) for Skey ERP data.
- *
- * Policy (see the Central ID Acceptance report):
- * - The central id (`id` in the payload, or `externalId`) is preserved
- *   verbatim in the `external_id` column — the link/matching key with Skey
- *   ERP. It is never rewritten and never converted between types.
- * - The local UUID primary key stays untouched: all existing relationships
- *   (order_items, carts, images) keep working.
- * - Matching order for upserts: externalId → natural key (product sku,
- *   category/brand slug). Every operation is idempotent.
- * - Referenced categories/brands must exist (resolved via central id or
- *   local id). Missing references are rejected — no fake parents are ever
- *   created to satisfy a foreign key.
- * - Price/stock fields follow the same ownership rule as every other local
- *   write: refused when Skey ERP owns inventory/prices.
- *
- * NOTE: the real Skey ERP schema/connection is still BLOCKED on the ERP
- * team. These operations accept contract-shaped records (the integration
- * types define `id: string`, deliberately type-agnostic) and preserve
- * whatever central identifier arrives, UUID or not.
- */
+const centralIdOf = (record: Record<string, unknown>): string | undefined =>
+  normalizeCentralIdentifier(record.externalId ?? record.id, 'central id (id/externalId)');
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const centralIdOf = (record: Record<string, unknown>): string | undefined => {
-  const raw = record.externalId ?? record.id;
-  if (raw === undefined || raw === null || raw === '') return undefined;
-  if (typeof raw !== 'string' && typeof raw !== 'number') {
-    throw new ValidationError('central id (id/externalId) must be a string or number');
+/** Converts a concurrent unique-index race into an explicit retry-safe 409. */
+const saveWithUniqueGuard = async <T>(repo: { save: (e: T) => Promise<T> }, record: T, label: string): Promise<T> => {
+  try {
+    return await repo.save(record);
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new ConflictError(
+        `Concurrent sync created ${label} with the same externalId or slug — safe to retry as an update`
+      );
+    }
+    throw error;
   }
-  const value = String(raw).trim();
-  if (value === '') return undefined;
-  if (value.length > 100) {
-    throw new ValidationError('central id (id/externalId) must be at most 100 characters');
-  }
-  return value;
 };
 
 // Central records may carry their own updatedAt/lastModified timestamp. A
@@ -212,14 +196,13 @@ export class CentralSyncService {
         if (resolvedParentId === category.id) {
           throw new ValidationError('a category cannot be its own parent');
         }
-        const newParent = await repository.findOne({ where: { id: resolvedParentId } });
-        if (newParent && newParent.parentId === category.id) {
+        if (await wouldCreateCategoryCycle(AppDataSource.manager, category.id, resolvedParentId)) {
           throw new ValidationError('circular parent relationship detected');
         }
         category.parentId = resolvedParentId;
       }
       restoreIfDeleted(category);
-      const saved = await repository.save(category);
+      const saved = await saveWithUniqueGuard(repository, category, 'category');
       await invalidateCategoryCaches();
       return { category: saved, action: 'updated' };
     }
@@ -233,7 +216,8 @@ export class CentralSyncService {
       throw new ConflictError(`A category with slug '${slug}' already exists`);
     }
 
-    const saved = await repository.save(
+    const saved = await saveWithUniqueGuard(
+      repository,
       repository.create({
         externalId: externalId ?? null,
         name: name ?? slug,
@@ -242,7 +226,8 @@ export class CentralSyncService {
         description: optionalString(record.description, 'description', 10_000) ?? null,
         isActive: typeof record.isActive === 'boolean' ? record.isActive : true,
         parentId: resolvedParentId ?? null,
-      })
+      }),
+      'category'
     );
     await invalidateCategoryCaches();
     return { category: saved, action: 'created' };
@@ -296,43 +281,31 @@ export class CentralSyncService {
   // id (categoryExternalId / category_id) or a local uuid (categoryId).
   // Returns null when the product carries no category reference at all.
   private async resolveCategoryId(record: Record<string, unknown>): Promise<string | null | undefined> {
-    const centralCategoryId =
-      optionalString(record.categoryExternalId, 'categoryExternalId', 100) ??
-      (record.category_id !== undefined ? optionalString(record.category_id, 'category_id', 100) : undefined);
-    const localCategoryId = optionalString(record.categoryId, 'categoryId', 100);
-
-    if (!centralCategoryId && !localCategoryId) {
-      return record.categoryId === null ? null : undefined; // explicit clear vs absent
+    // Explicit clear of an existing product's category is preserved; all
+    // other references go through the single shared Category Identity Resolver.
+    const hasAnyReference =
+      record.categoryExternalId !== undefined && record.categoryExternalId !== null && record.categoryExternalId !== '' ||
+      record.category_id !== undefined && record.category_id !== null && record.category_id !== '' ||
+      record.categoryId !== undefined && record.categoryId !== null && record.categoryId !== '' ||
+      record.categorySlug !== undefined && record.categorySlug !== null && record.categorySlug !== '' ||
+      record.category_slug !== undefined && record.category_slug !== null && record.category_slug !== '' ||
+      record.category !== undefined && record.category !== null && record.category !== '' ||
+      record.groupCode !== undefined && record.groupCode !== null && record.groupCode !== '' ||
+      record.shopGroupCode !== undefined && record.shopGroupCode !== null && record.shopGroupCode !== '';
+    if (!hasAnyReference) {
+      return record.categoryId === null ? null : undefined;
     }
-
-    if (centralCategoryId) {
-      const category = await findByExternalId(Category, centralCategoryId);
-      if (!category || category.deletedAt) {
-        throw new ValidationError(
-          `categoryExternalId '${centralCategoryId}' does not reference an existing synced category`
-        );
-      }
-      if (!category.isActive) {
-        throw new ValidationError(`categoryExternalId '${centralCategoryId}' references an inactive synced category`);
-      }
-      return category.id;
-    }
-
-    if (localCategoryId) {
-      if (!UUID_REGEX.test(localCategoryId)) {
-        throw new ValidationError('categoryId must be a valid UUID');
-      }
-      const category = await AppDataSource.getRepository(Category).findOne({ where: { id: localCategoryId } });
-      if (!category) {
-        throw new ValidationError(`categoryId '${localCategoryId}' does not reference an existing category`);
-      }
-      if (!category.isActive) {
-        throw new ValidationError(`categoryId '${localCategoryId}' references an inactive category`);
-      }
-      return category.id;
-    }
-
-    return undefined;
+    return resolveCategoryUuid({
+      categoryId: record.categoryId,
+      category_id: record.category_id,
+      categorySlug: record.categorySlug,
+      category_slug: record.category_slug,
+      categoryExternalId: record.categoryExternalId,
+      category_external_id: record.category_external_id,
+      groupCode: record.groupCode ?? record.group_code,
+      shopGroupCode: record.shopGroupCode ?? record.shop_group_code,
+      category: record.category,
+    });
   }
 
   private async resolveBrandId(record: Record<string, unknown>): Promise<string | null | undefined> {
@@ -403,7 +376,7 @@ export class CentralSyncService {
       if (brandId !== undefined) product.brandId = brandId;
       if (typeof record.isActive === 'boolean') product.isActive = record.isActive;
       restoreIfDeleted(product);
-      const saved = await repository.save(product);
+      const saved = await saveWithUniqueGuard(repository, product, 'product');
       await invalidateProductCaches();
       return { product: saved, action: 'updated' };
     }
@@ -419,7 +392,8 @@ export class CentralSyncService {
     }
 
     const slug = await uniqueSlug(Product, name);
-    const saved = await repository.save(
+    const saved = await saveWithUniqueGuard(
+      repository,
       repository.create({
         externalId: externalId ?? null,
         sku,
@@ -433,7 +407,8 @@ export class CentralSyncService {
         priceVersion: priceVersion ?? null,
         unit: optionalString(record.unit, 'unit', 50) ?? 'piece',
         isActive: typeof record.isActive === 'boolean' ? record.isActive : true,
-      })
+      }),
+      'product'
     );
     await invalidateProductCaches();
     return { product: saved, action: 'created' };

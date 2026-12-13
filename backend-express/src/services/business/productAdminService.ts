@@ -1,11 +1,16 @@
 import { AppDataSource } from '../../config/database';
 import { Product } from '../../models/Product';
-import { Category } from '../../models/Category';
 import { Brand } from '../../models/Brand';
-import { ValidationError, NotFoundError, ConflictError, CategoryMappingNotFoundError } from '../../utils/errors';
+import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
 import logger from '../../config/logger';
 import { invalidatePattern } from '../skeyCache';
 import { assertLocalStockAuthority } from './inventoryPort';
+import {
+  CategoryIdentityInput,
+  assertCategoryReferenceFormats,
+  extractCategoryReference,
+  resolveCategoryUuid,
+} from './categoryIdentityResolver';
 import slugify from 'slugify';
 
 const MAX_BULK_ITEMS = 500;
@@ -290,91 +295,17 @@ export class ProductAdminService {
    * sent. Conflicting identifiers pointing at different categories are
    * rejected with 400. Nothing is ever auto-created or guessed.
    */
-  /**
-   * Synchronous format pre-check — throws 400 on malformed identifiers
-   * before any database access (keeps pure validation testable without a
-   * connection and preserves the original updateProduct precedence).
-   */
-  private assertCategoryIdentifierFormats(input: {
-    categoryId?: unknown;
-    categorySlug?: unknown;
-    categoryExternalId?: unknown;
-  }): void {
-    const present = (v: unknown) => v !== undefined && v !== null && v !== '';
-    if (present(input?.categoryId) && (typeof input.categoryId !== 'string' || !UUID_RE.test(input.categoryId))) {
-      throw new ValidationError(
-        'categoryId must be a valid UUID — use categorySlug or categoryExternalId for non-UUID identifiers'
-      );
-    }
-    if (present(input?.categorySlug) && (typeof input.categorySlug !== 'string' || input.categorySlug.trim() === '')) {
-      throw new ValidationError('categorySlug must be a non-empty string');
-    }
-    if (
-      present(input?.categoryExternalId) &&
-      (typeof input.categoryExternalId !== 'string' ||
-        input.categoryExternalId.trim() === '' ||
-        input.categoryExternalId.length > 100)
-    ) {
-      throw new ValidationError('categoryExternalId must be a non-empty string of at most 100 characters');
-    }
+  private assertCategoryIdentifierFormats(input: CategoryIdentityInput): void {
+    assertCategoryReferenceFormats(input);
   }
 
-  private async resolveCategoryIdentifier(input: {
-    categoryId?: unknown;
-    categorySlug?: unknown;
-    categoryExternalId?: unknown;
-    category?: unknown;
-    category_id?: unknown;
-    category_slug?: unknown;
-    category_external_id?: unknown;
-  }): Promise<string | undefined> {
-    // Contract alignment with central-sync: accept snake_case aliases and
-    // numeric ERP identifiers (converted to string, never UUID-coerced).
-    const str = (v: unknown): unknown =>
-      typeof v === 'number' && Number.isFinite(v) ? String(v) : v;
-    let rawId = str(input?.categoryId);
-    let rawSlug = str(input?.categorySlug ?? input?.category_slug);
-    let rawExternal = str(input?.categoryExternalId ?? input?.category_external_id);
-
-    // Snake-case category_id: UUID → local categoryId; non-UUID (e.g. numeric
-    // ERP category id) → central categoryExternalId lookup.
-    const snakeCatId = str(input?.category_id);
-    const snakePresent = snakeCatId !== undefined && snakeCatId !== null && snakeCatId !== '';
-    if (snakePresent) {
-      if (typeof snakeCatId === 'string' && UUID_RE.test(snakeCatId)) {
-        if (rawId === undefined || rawId === null || rawId === '') rawId = snakeCatId;
-      } else if (rawExternal === undefined || rawExternal === null || rawExternal === '') {
-        rawExternal = snakeCatId;
-      }
-    }
-
-    // Case C — the built storefront's product contract carries a nested
-    // `category` (object or plain string). Extract the identifier from it
-    // instead of inventing a new contract: string → UUID or slug;
-    // object → id / externalId / slug by priority.
-    const rawCategory = (input as Record<string, unknown>)?.category;
-    if (rawCategory !== undefined && rawCategory !== null && rawCategory !== '') {
-      if (typeof rawCategory === 'string') {
-        if (UUID_RE.test(rawCategory)) rawId = rawId ?? rawCategory;
-        else rawSlug = rawSlug ?? rawCategory;
-      } else if (typeof rawCategory === 'object' && !Array.isArray(rawCategory)) {
-        const c = rawCategory as Record<string, unknown>;
-        const cId = str(c.id);
-        const cExt = str(c.externalId ?? c.external_id ?? c.category_id);
-        const cSlug = str(c.slug);
-        if (cId !== undefined && cId !== null && cId !== '') rawId = rawId ?? cId;
-        if (cExt !== undefined && cExt !== null && cExt !== '') rawExternal = rawExternal ?? cExt;
-        if (cSlug !== undefined && cSlug !== null && cSlug !== '') rawSlug = rawSlug ?? cSlug;
-      } else {
-        throw new ValidationError('category must be a string or an object with id/externalId/slug');
-      }
-    }
-
-    const present = (v: unknown) => v !== undefined && v !== null && v !== '';
-    const hasId = present(rawId);
-    const hasSlug = present(rawSlug);
-    const hasExternal = present(rawExternal);
-    if (!hasId && !hasSlug && !hasExternal) {
+  /**
+   * Delegates to the single shared Category Identity Resolver so admin
+   * create/update and central sync follow identical rules. Format checks run
+   * synchronously before any database access inside the shared resolver.
+   */
+  private async resolveCategoryIdentifier(input: CategoryIdentityInput): Promise<string | undefined> {
+    if (!extractCategoryReference(input ?? {}).anyPresent) {
       // Field names only (never values): lets operators see the exact payload
       // shape an external sync client sent when category resolution fails.
       console.warn(
@@ -382,51 +313,7 @@ export class ProductAdminService {
       );
       return undefined;
     }
-
-    this.assertCategoryIdentifierFormats({ categoryId: rawId, categorySlug: rawSlug, categoryExternalId: rawExternal });
-
-    const categoryRepository = AppDataSource.getRepository(Category);
-    const resolved: string[] = [];
-    const ensureActive = (category: Category, identifier: string, value: string) => {
-      if (!category.isActive) {
-        throw new ValidationError(`${identifier} '${value}' references an inactive category`);
-      }
-      resolved.push(category.id);
-    };
-
-    if (hasId) {
-      const category = await categoryRepository.findOne({ where: { id: rawId as string } });
-      if (!category) {
-        throw new CategoryMappingNotFoundError('categoryId', String(rawId));
-      }
-      ensureActive(category, 'categoryId', String(rawId));
-    }
-
-    if (hasSlug) {
-      const slug = (rawSlug as string).trim();
-      const category = await categoryRepository.findOne({ where: { slug } });
-      if (!category) {
-        throw new CategoryMappingNotFoundError('categorySlug', slug);
-      }
-      ensureActive(category, 'categorySlug', slug);
-    }
-
-    if (hasExternal) {
-      const externalId = (rawExternal as string).trim();
-      const category = await categoryRepository.findOne({ where: { externalId } });
-      if (!category) {
-        throw new CategoryMappingNotFoundError('categoryExternalId', externalId);
-      }
-      ensureActive(category, 'categoryExternalId', externalId);
-    }
-
-    const distinct = [...new Set(resolved)];
-    if (distinct.length > 1) {
-      throw new ValidationError(
-        'Conflicting category identifiers: categoryId/categorySlug/categoryExternalId/category point to different categories'
-      );
-    }
-    return distinct[0];
+    return resolveCategoryUuid(input ?? {});
   }
 
   async bulkPriceUpdate(updates: BulkPriceUpdateItem[]): Promise<{ results: BulkPriceResult[] }> {

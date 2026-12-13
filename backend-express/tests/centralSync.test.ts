@@ -120,7 +120,7 @@ describe('central id acceptance', () => {
         price: 10,
         categoryExternalId: 'ERP-CAT-DOES-NOT-EXIST',
       })
-    ).rejects.toMatchObject(EXPECT_400);
+    ).rejects.toMatchObject({ statusCode: 422, code: 'CATEGORY_MAPPING_NOT_FOUND' });
 
     expect(await AppDataSource.getRepository(Product).count()).toBe(before);
   });

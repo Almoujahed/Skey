@@ -89,14 +89,14 @@ describe('Integration contract — products & categories (existing services)', (
     expect(prod.product.categoryId).toBe(cat.category.id);
   });
 
-  test('6. rejects an unknown categoryExternalId (400)', async () => {
+  test('6. rejects an unknown categoryExternalId (422 CATEGORY_MAPPING_NOT_FOUND)', async () => {
     await expectAppError(
       centralSyncService.upsertProduct({
         externalId: uid('ERP-P'), sku: uid('SKU'), name: 'Bad Cat', basePrice: 5,
         categoryExternalId: 'NOPE-NOT-SYNCED',
       }),
-      400,
-      /does not reference an existing synced category/ // centralSyncService.ts resolveCategoryId
+      422,
+      /No local category matches categoryExternalId/
     );
   });
 
@@ -130,7 +130,7 @@ describe('Integration contract — products & categories (existing services)', (
         categoryExternalId: ext,
       }),
       400,
-      /inactive synced category/
+      /references an inactive category/
     );
   });
 

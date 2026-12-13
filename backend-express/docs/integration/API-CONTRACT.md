@@ -49,8 +49,10 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 
 | Endpoint | Method | الجسم | ملاحظات |
 |---|---|---|---|
-| `/api/v1/central-sync/upsert` | POST | `{entity:"category"\|"product"\|"brand", records:[…]}` | يستقبل دفعات؛ يطابق ثم يُنشئ/يحدّث |
-| `/api/v1/central-sync/lookup` | GET | `?entity=&externalId=` | يدعم فقط `category` و`product` و`brand` |
+| `/api/v1/admin/sync/upsert` | POST | `{entity:"category"\|"product"\|"brand", records:[…]}` | عزل لكل سجل + نتائج بنفس ترتيب الإدخال؛ 200 عند نجاح الكل، و**207** مع `success:false` و`failed>0` عند أي فشل جزئي؛ الآباء يُعالَجون قبل الأبناء تلقائياً |
+
+**استجابة الدفعة**: `data: { entity, total, created, updated, failed, results: [{ index, status: "ok"|"failed", action?, id?, externalId?, error?: { code, message } }] }`. سباق الفهرس الفريد يُعاد كـ **409 CONFLICT** (آمن للإعادة)، والدورات الهرمية متعددة المستويات مرفوضة.
+| `/api/v1/admin/sync/lookup` | GET | `?entity=&externalId=` | يدعم فقط `category` و`product` و`brand` |
 
 **أسماء الحقول المقبولة فعلاً في سجل المنتج** (camel و snake):
 `externalId` أو `id` (نص/رقم ≤100) • `sku` • `name` • `unit` • `categoryId`/`category_id` • `categoryExternalId` • `brandExternalId` • `basePrice`/`price`/`regular_price` • `salePrice`/`sale_price` • `stockQuantity`/`stock_quantity` • `slug` • `isActive` • `nameAr` • `description`.
@@ -64,6 +66,7 @@ GET /api/v1/products/.../stock  →  {"success":true,"data":{"productId":"b494b3
 الأولوية: ‏`categoryId` ← `categorySlug` ← `categoryExternalId` ← كائن `category` (‏`productAdminService.ts:resolveCategoryIdentifier` — مشتركة بين الإنشاء والتحديث).
 
 - **يُقبل snake_case أيضاً**: ‏`category_id` و`category_external_id` و`category_slug` — ويُقبل `category_id` **رقماً** (يُحوَّل لنص: UUID يُفهم كمعرف محلي، وغير UUID — مثل معرف ERP الرقمي `123` — يُفهم كـ `categoryExternalId`).
+- **ترميز المجموعات القياسي**: يُقبل `groupCode` / `group_code` / `shopGroupCode` / `shop_group_code` بصيغة `GRP-<SLUG>` (مثال: `GRP-GROCERIES`، `GRP-PERSONAL_CARE`) — مشتقة من الـ slug بلا أي أعمدة جديدة. التفصيل الكامل وجدول المجموعات الحالية في `GROUP-CODES.md`.
 - `categoryId` يجب أن يكون **UUID صالحاً** وإلا 400: ‏`categoryId must be a valid UUID — use categorySlug or categoryExternalId for non-UUID identifiers`.
 - **`category` كنص صريح يقبل UUID أو slug فقط — لا يقبل ERP External ID مباشرة** (:335-341). معرف ERP يُرسل في `categoryExternalId` أو `category_id`.
 - غير الموجود ← ‏422 `CATEGORY_MAPPING_NOT_FOUND`؛ غير النشط ← 400 `references an inactive category` (مسار الأدمن).

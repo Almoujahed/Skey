@@ -94,7 +94,7 @@ describe('Gap 2 — sync path rejects inactive categories', () => {
         categoryExternalId: inactive.category.externalId,
       }),
       400,
-      /inactive synced category/
+      /references an inactive category/
     );
   });
 });
