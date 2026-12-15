@@ -199,6 +199,9 @@ describe('COD on PostgreSQL', () => {
     expect(payments).toHaveLength(1);
     expect(payments[0]).toMatchObject({ method: 'cod', status: 'pending' });
 
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
     expect((await paymentService.getPaymentsForOrder(order.id))[0].status).toBe('pending');
     expect((await AppDataSource.getRepository(Order).findOne({ where: { id: order.id } })).paymentStatus).toBe('pending');

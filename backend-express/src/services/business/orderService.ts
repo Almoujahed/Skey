@@ -1,5 +1,7 @@
 import { AppDataSource } from '../../config/database';
+import { In } from 'typeorm';
 import { Order } from '../../models/Order';
+import { User } from '../../models/User';
 import { OrderItem } from '../../models/OrderItem';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory';
 import { Product } from '../../models/Product';
@@ -43,6 +45,24 @@ export const VALID_ORDER_STATUSES = [
   'cancelled',
   'returned',
 ];
+
+/**
+ * Allowed forward lifecycle transitions. Terminal states (cancelled/returned)
+ * never reopen; a same-status request is an idempotent no-op. Stock is never
+ * deducted again on status changes — only restored once on cancel/return.
+ */
+export const ALLOWED_ORDER_TRANSITIONS: Record<string, string[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered', 'cancelled'],
+  delivered: ['returned'],
+  cancelled: [],
+  returned: [],
+};
+
+export const getAllowedNextStatuses = (status: string): string[] =>
+  [...(ALLOWED_ORDER_TRANSITIONS[status] ?? [])];
 
 // Payment methods with real, defined system behavior. Only cash on delivery
 // is supported: the order is created with paymentStatus 'pending' and money
@@ -555,13 +575,38 @@ export class OrderService {
       .leftJoinAndSelect('order.user', 'user')
       .leftJoinAndSelect('order.statusHistory', 'history')
       .where('order.id = :id', { id })
+      .addOrderBy('history.createdAt', 'ASC')
+      .addOrderBy('history.id', 'ASC')
       .getOne();
 
     if (!order) {
       throw new NotFoundError('Order not found');
     }
 
-    return sanitizeOrderUser(order);
+    const safeOrder = sanitizeOrderUser(order);
+    const history = [...(order.statusHistory ?? [])].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id)
+    );
+    const actorIds = [...new Set(history.map((h) => h.changedBy).filter((v): v is string => Boolean(v)))];
+    const actors = actorIds.length > 0
+      ? await AppDataSource.getRepository(User).find({ where: { id: In(actorIds) }, select: ['id', 'firstName', 'lastName', 'email'] })
+      : [];
+    const actorById = new Map(actors.map((u) => [u.id, u]));
+
+    const timeline = history.map((entry, idx) => ({
+      id: entry.id,
+      status: entry.status,
+      fromStatus: idx === 0 ? null : history[idx - 1].status,
+      notes: entry.notes ?? null,
+      changedBy: entry.changedBy ?? null,
+      actor: entry.changedBy ? actorById.get(entry.changedBy) ?? null : null,
+      createdAt: entry.createdAt,
+    }));
+
+    return Object.assign(safeOrder, {
+      statusHistory: timeline,
+      allowedNextStatuses: getAllowedNextStatuses(order.status),
+    });
   }
 
   async updateOrderStatus(input: UpdateOrderStatusInput): Promise<Order> {
@@ -579,6 +624,19 @@ export class OrderService {
       const order = await orderRepository.findOne({ where: { id }, relations: ['items'] });
       if (!order) {
         throw new NotFoundError('Order not found');
+      }
+
+      // Idempotent same-status request: no duplicate history row, no second
+      // stock restoration, no duplicate sale count.
+      if (order.status === status) {
+        return order;
+      }
+
+      const nextAllowed = getAllowedNextStatuses(order.status);
+      if (!nextAllowed.includes(status)) {
+        throw new ConflictError(
+          `Illegal order status transition: ${order.status} → ${status}. Allowed next: ${nextAllowed.join(', ') || 'none (terminal)'}`
+        );
       }
 
       // Atomic status write: the row transitions only if it still holds the
@@ -639,11 +697,19 @@ export class OrderService {
         }
       }
 
+      const lastHistory = await orderHistoryRepository.findOne({
+        where: { orderId: order.id },
+        order: { createdAt: 'DESC', id: 'DESC' },
+      });
+      const lastTs = lastHistory ? new Date(lastHistory.createdAt).getTime() : 0;
+      const createdAt = new Date(Math.max(Date.now(), lastTs + 1));
+
       await orderHistoryRepository.save({
         orderId: order.id,
         status,
         notes: notes || `Order status updated from ${previousStatus} to ${status}`,
         changedBy: adminId,
+        createdAt,
       });
 
       return order;

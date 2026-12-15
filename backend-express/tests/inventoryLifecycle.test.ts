@@ -244,6 +244,9 @@ describe('inventory lifecycle', () => {
   test('returned restores stock exactly once', async () => {
     const product = await makeProduct(5);
     const order = await placeOrder(product.id, 1);
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
     expect(await stockOf(product.id)).toBe(4);
 
@@ -276,6 +279,9 @@ describe('inventory lifecycle', () => {
   test('deleting a delivered order keeps the sale committed', async () => {
     const product = await makeProduct(5);
     const order = await placeOrder(product.id, 2);
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
 
     await orderService.deleteOrder(order.id);
@@ -289,6 +295,9 @@ describe('inventory lifecycle', () => {
       Number((await AppDataSource.getRepository(Product).findOne({ where: { id: product.id } }))?.totalSold);
 
     expect(await soldOf()).toBe(0);
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
     expect(await soldOf()).toBe(2);
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
@@ -301,6 +310,9 @@ describe('inventory lifecycle', () => {
     const soldOf = async () =>
       Number((await AppDataSource.getRepository(Product).findOne({ where: { id: product.id } }))?.totalSold);
 
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
     expect(await soldOf()).toBe(1);
 

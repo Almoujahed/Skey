@@ -180,7 +180,9 @@ describePg('inventory lifecycle on PostgreSQL', () => {
   test('return restores exactly once', async () => {
     const product = await makeProduct(5);
     const order = await placeOrder(product.id, 1);
-    await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
+    for (const status of ['confirmed', 'processing', 'shipped', 'delivered']) {
+      await orderService.updateOrderStatus({ id: order.id, status });
+    }
     await orderService.updateOrderStatus({ id: order.id, status: 'returned' });
     await orderService.updateOrderStatus({ id: order.id, status: 'returned' });
     expect(await stockOf(product.id)).toBe(5);

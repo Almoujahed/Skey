@@ -137,6 +137,9 @@ describe('COD', () => {
 
   test('DELIVERED order does NOT mark payment paid', async () => {
     const { order } = await placeOrder();
+    await orderService.updateOrderStatus({ id: order.id, status: 'confirmed' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'processing' });
+    await orderService.updateOrderStatus({ id: order.id, status: 'shipped' });
     await orderService.updateOrderStatus({ id: order.id, status: 'delivered' });
     const payments = await paymentService.getPaymentsForOrder(order.id);
     expect(payments[0].status).toBe('pending');
