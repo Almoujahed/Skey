@@ -6,7 +6,7 @@ import compression from 'compression';
 import hpp from 'hpp';
 import mongoSanitize from 'express-mongo-sanitize';
 import { body, validationResult } from 'express-validator';
-import { ValidationError } from '../utils/errors';
+import { AppError, ValidationError } from '../utils/errors';
 
 // ============================================
 // RATE LIMITING
@@ -78,40 +78,74 @@ export const securityHeaders = helmet({
   },
 });
 
-export const corsOptions = cors({
-  origin: (origin, callback) => {
-    const envOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-      .split(',')
-      .map((o) => o.trim())
-      .filter(Boolean);
-
-    const allowedOrigins = new Set([
-      ...envOrigins,
-      'http://localhost:5173',
-      'http://localhost:5175',
-      'http://localhost:3000',
-      `http://localhost:${process.env.PORT || '3001'}`,
-      'http://localhost',
-    ]);
-
-    if (!origin || allowedOrigins.has(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
+/**
+ * Pure origin policy:
+ * - Non-browser requests (no Origin header) are allowed.
+ * - Same-origin browser requests (Origin host === request Host) are always
+ *   allowed — the SPA served by this backend calls its own /api/v1 directly.
+ * - Explicit allowlist: CORS_ORIGIN env entries, APP_URL origin, and local dev
+ *   origins. Disallowed origins get a diagnosable 403 instead of a 500.
+ */
+export const isAllowedCorsOrigin = (
+  origin: string | undefined,
+  hostHeader?: string,
+  env: { CORS_ORIGIN?: string; APP_URL?: string; PORT?: string } = process.env
+): boolean => {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    if (hostHeader && parsed.host.toLowerCase() === hostHeader.toLowerCase()) {
+      return true;
     }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'X-Requested-With',
-    'Accept',
-    'Origin',
-    'X-API-Version',
-  ],
-  exposedHeaders: ['X-Total-Count', 'X-Page-Count'],
-  maxAge: 86400,
+  } catch {
+    return false;
+  }
+
+  const envOrigins = (env.CORS_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const allowedOrigins = new Set([
+    ...envOrigins,
+    'http://localhost:5173',
+    'http://localhost:5175',
+    'http://localhost:3000',
+    `http://localhost:${env.PORT || '3001'}`,
+    'http://localhost',
+  ]);
+
+  if (env.APP_URL) {
+    try {
+      allowedOrigins.add(new URL(env.APP_URL).origin);
+    } catch { /* ignore malformed APP_URL */ }
+  }
+
+  return allowedOrigins.has(origin);
+};
+
+export const corsOptions = cors((req, callback) => {
+  const origin = req.headers.origin;
+  if (isAllowedCorsOrigin(origin, req.headers.host)) {
+    callback(null, {
+      origin: true,
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+        'Accept',
+        'Origin',
+        'X-API-Version',
+        'X-API-Key',
+      ],
+      exposedHeaders: ['X-Total-Count', 'X-Page-Count'],
+      maxAge: 86400,
+    });
+    return;
+  }
+  callback(new AppError('Origin is not allowed by CORS', 403, 'CORS_ORIGIN_DENIED'));
 });
 
 export const compressionMiddleware = compression({
