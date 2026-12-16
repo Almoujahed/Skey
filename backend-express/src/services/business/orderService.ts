@@ -4,18 +4,19 @@ import { Order } from '../../models/Order';
 import { User } from '../../models/User';
 import { OrderItem } from '../../models/OrderItem';
 import { OrderStatusHistory } from '../../models/OrderStatusHistory';
-import { Product } from '../../models/Product';
-import { ProductVariant } from '../../models/ProductVariant';
 import { ShoppingCart } from '../../models/ShoppingCart';
 import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
 import crypto from 'crypto';
-import { ValidationError, NotFoundError, PriceChangedError, ConflictError } from '../../utils/errors';
+import { ValidationError, NotFoundError, PriceChangedError, ConflictError, AppError } from '../../utils/errors';
 import { SELECTABLE_PAYMENT_METHODS } from '../../config/paymentPolicy';
 import { IdempotencyKey } from '../../models/IdempotencyKey';
 import { deductStock, restoreStock, withStockLock, recordSale, voidSale } from './inventoryPort';
 import { paymentService } from './paymentService';
+import { STORE_BASE_CURRENCY, calculateDeliveryFee, roundMoney } from '../../config/currency';
+import { priceOrderItems } from './orderPricing';
+import { couponService } from './couponService';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
 
@@ -223,8 +224,6 @@ export class OrderService {
       const orderRepository = manager.getRepository(Order);
       const orderItemRepository = manager.getRepository(OrderItem);
       const orderHistoryRepository = manager.getRepository(OrderStatusHistory);
-      const productRepository = manager.getRepository(Product);
-      const variantRepository = manager.getRepository(ProductVariant);
       const cartRepository = manager.getRepository(ShoppingCart);
       const cartItemRepository = manager.getRepository(CartItem);
       const addressRepository = manager.getRepository(UserAddress);
@@ -235,89 +234,51 @@ export class OrderService {
         throw new NotFoundError('Address not found');
       }
 
-      let subtotal = 0;
-      const orderItems: OrderItem[] = [];
-      const deductions: Array<{ productId: string; quantity: number }> = [];
-      const priceMismatches: Array<{ productId: string; expected: number; current: number }> = [];
-
-      for (const item of items) {
-        // Fresh transactional read (no cache) — this is also the price source
-        // for the order, so order decisions never rely on cached data.
-        const product = await productRepository.findOne({
-          where: { id: item.productId, isActive: true },
-          relations: ['images'],
-        });
-        if (!product) {
-          throw new NotFoundError(`Product ${item.productId} not found`);
-        }
-
-        let price = Number(product.salePrice || product.basePrice);
-
-        if (item.variantId) {
-          const variant = await variantRepository.findOne({ where: { id: item.variantId } });
-          if (variant) {
-            price += Number((variant as any).priceAdjustment || 0);
-          }
-        }
-
-        const total = price * item.quantity;
-        subtotal += total;
-
-        // Price-change detection: the client's expectedUnitPrice is a change
-        // DETECTOR only — never a price source. A mismatch aborts the whole
-        // order (409 PRICE_CHANGED) so the customer re-confirms current prices.
-        if (
-          item.expectedUnitPrice !== undefined &&
-          item.expectedUnitPrice !== null &&
-          Number(item.expectedUnitPrice) !== price
-        ) {
-          priceMismatches.push({
-            productId: item.productId,
-            expected: Number(item.expectedUnitPrice),
-            current: price,
-          });
-        }
-
-        orderItems.push(
-          orderItemRepository.create({
-            productId: item.productId,
-            variantId: item.variantId,
-            name: product.name,
-            image: product.images?.[0]?.imageUrl || '',
-            price,
-            quantity: item.quantity,
-            total,
-          })
-        );
-
-        deductions.push({ productId: item.productId, quantity: item.quantity });
-      }
-
-      // Abort before any stock commitment when quoted prices are stale.
+      const priced = await priceOrderItems(manager, items);
+      const { lines, subtotal, priceMismatches } = priced;
       if (priceMismatches.length > 0) {
         throw new PriceChangedError(priceMismatches);
       }
 
-      // Commit stock at order creation (the sale point for cash-on-delivery).
-      // Deductions run in a deterministic productId order so concurrent
-      // multi-item orders always acquire row locks in the same sequence —
-      // deadlocks are impossible on PostgreSQL. The conditional atomic
-      // update fails the whole transaction when any quantity is
-      // insufficient, so orders can never leave partial deductions.
-      deductions.sort((a, b) => a.productId.localeCompare(b.productId));
+      const deliveryFee = calculateDeliveryFee(subtotal);
+      const couponEvaluation = couponCode
+        ? await couponService.evaluate(manager, {
+            userId,
+            code: couponCode,
+            lines,
+            subtotal,
+            deliveryFee,
+            lock: true,
+          })
+        : null;
+      if (couponEvaluation && !couponEvaluation.eligible) {
+        throw new AppError(
+          couponEvaluation.reason || 'Coupon is not eligible',
+          400,
+          couponEvaluation.reasonCode || 'COUPON_INELIGIBLE'
+        );
+      }
+
+      const discount = couponEvaluation?.discount ?? 0;
+      const total = roundMoney(subtotal + deliveryFee - discount);
+      const orderItems = lines.map((line) =>
+        orderItemRepository.create({
+          productId: line.productId,
+          variantId: line.variantId,
+          name: line.name,
+          image: line.image,
+          price: line.unitPrice,
+          quantity: line.quantity,
+          total: line.total,
+        })
+      );
+      const deductions = lines
+        .map((line) => ({ productId: line.productId, quantity: line.quantity }))
+        .sort((a, b) => a.productId.localeCompare(b.productId));
+
       for (const deduction of deductions) {
         await deductStock(manager, deduction.productId, deduction.quantity, { source: 'order.create' });
       }
-
-      const deliveryFee = subtotal > 25 ? 0 : 4.99;
-      let discount = 0;
-
-      if (couponCode) {
-        // TODO: Apply coupon logic
-        discount = 0;
-      }
-
-      const total = subtotal + deliveryFee - discount;
 
       const order = orderRepository.create({
         orderNumber: generateOrderNumber(),
@@ -330,7 +291,14 @@ export class OrderService {
         deliveryFee,
         discount,
         total,
-        couponCode,
+        couponCode: couponEvaluation?.coupon.code,
+        couponDiscount: couponEvaluation ? discount : undefined,
+        currency: STORE_BASE_CURRENCY,
+        eligibleSubtotal: couponEvaluation?.eligibleSubtotal ?? subtotal,
+        thresholdCurrency: couponEvaluation?.thresholdCurrency ?? STORE_BASE_CURRENCY,
+        exchangeRate: couponEvaluation?.exchangeRate ?? 1,
+        discountCurrency: couponEvaluation?.discountCurrency ?? STORE_BASE_CURRENCY,
+        couponSnapshot: couponEvaluation?.snapshot,
         deliveryNotes: notes,
         estimatedDelivery: new Date(Date.now() + 30 * 60 * 1000),
         items: orderItems,
@@ -338,13 +306,15 @@ export class OrderService {
 
       await orderRepository.save(order);
 
-      // Payment ledger: one pending row per order (COD today). Delivery never
-      // marks it paid — collection/reconciliation does (PaymentService).
+      if (couponEvaluation) {
+        await couponService.redeem(manager, couponEvaluation, order.id, userId);
+      }
+
       await paymentService.createPaymentForOrder(manager, {
         orderId: order.id,
         method: paymentMethod === 'cash' ? 'cod' : paymentMethod,
         amount: Number(order.total),
-        currency: 'YER',
+        currency: order.currency,
         idempotencyKey: idempotencyKey ? `order-${idempotencyKey}` : undefined,
       });
 

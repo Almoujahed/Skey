@@ -47,6 +47,30 @@ export class Coupon {
   @Column({ name: 'max_uses_per_user', type: 'integer', nullable: true })
   maxUsesPerUser?: number
 
+  @Column({ name: 'threshold_currency', type: 'varchar', length: 8, default: 'YER' })
+  thresholdCurrency!: string
+
+  @Column({ name: 'discount_currency', type: 'varchar', length: 8, default: 'YER' })
+  discountCurrency!: string
+
+  @Column({ name: 'eligible_product_ids', type: 'simple-json', nullable: true })
+  eligibleProductIds?: string[]
+
+  @Column({ name: 'eligible_category_ids', type: 'simple-json', nullable: true })
+  eligibleCategoryIds?: string[]
+
+  @Column({ name: 'eligible_customer_ids', type: 'simple-json', nullable: true })
+  eligibleCustomerIds?: string[]
+
+  @Column({ name: 'is_first_order_only', type: 'boolean', default: false })
+  isFirstOrderOnly!: boolean
+
+  @Column({ name: 'free_delivery', type: 'boolean', default: false })
+  freeDelivery!: boolean
+
+  @Column({ name: 'is_stackable', type: 'boolean', default: false })
+  isStackable!: boolean
+
   @Column({ name: 'starts_at', type: process.env.DB_TYPE === 'sqlite' ? 'datetime' : 'timestamptz', nullable: true })
   startsAt?: Date
 

@@ -8,7 +8,7 @@ import {
   UserAddress, UserPaymentMethod, RefreshToken,
   Category, Brand, Product, ProductImage, ProductVariant, ProductReview, ImageAsset,
   ShoppingCart, CartItem, Order, OrderItem, OrderStatusHistory,
-  Wallet, WalletTransaction, Notification, Coupon,
+  Wallet, WalletTransaction, Notification, Coupon, CouponRedemption, ExchangeRate,
   DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement
 } from '../models';
 
@@ -28,7 +28,7 @@ const dataSourceOptions: any = {
     UserAddress, UserPaymentMethod, RefreshToken,
     Category, Brand, Product, ProductImage, ProductVariant, ProductReview,
     ShoppingCart, CartItem, Order, OrderItem, OrderStatusHistory, ImageAsset,
-    Wallet, WalletTransaction, Notification, Coupon,
+    Wallet, WalletTransaction, Notification, Coupon, CouponRedemption, ExchangeRate,
     DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement
   ],
   // NOTE: migrations are not executed at runtime (migrationsRun is not enabled) and the
