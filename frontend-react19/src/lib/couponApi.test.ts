@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from './api'
-import { createAdminCoupon, quoteCoupon, upsertExchangeRate } from './couponApi'
+import { createAdminCoupon, listCouponRedemptions, quoteCoupon, upsertExchangeRate } from './couponApi'
 
 vi.mock('./api', () => ({
   api: {
+    get: vi.fn(),
     post: vi.fn(),
     put: vi.fn(),
   },
@@ -32,5 +33,13 @@ describe('couponApi', () => {
 
     expect(api.post).toHaveBeenCalledWith('/admin/coupons', { code: 'PREVIEW50' })
     expect(api.put).toHaveBeenCalledWith('/admin/coupons/exchange-rates', { baseCurrency: 'YER', quoteCurrency: 'USD', rate: 2 })
+  })
+
+  it('loads coupon redemption history from the admin endpoint', async () => {
+    const rows = [{ id: 'r1', orderId: 'o1', orderNumber: 'ORD-1', discountAmount: 20, releasedAt: null }]
+    vi.mocked(api.get).mockResolvedValue({ data: { data: rows } })
+
+    await expect(listCouponRedemptions('c1')).resolves.toEqual(rows)
+    expect(api.get).toHaveBeenCalledWith('/admin/coupons/c1/redemptions')
   })
 })

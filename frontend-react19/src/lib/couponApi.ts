@@ -91,6 +91,27 @@ export const updateAdminCoupon = async (id: string, payload: Record<string, unkn
   return data.data
 }
 
+export interface CouponRedemptionRecord {
+  id: string
+  orderId: string
+  orderNumber?: string
+  orderStatus?: string
+  userId: string
+  discountAmount: number
+  eligibleSubtotal: number
+  currency: string
+  thresholdCurrency: string
+  exchangeRate: number
+  createdAt: string
+  releasedAt?: string | null
+  releaseReason?: string | null
+}
+
+export const listCouponRedemptions = async (couponId: string): Promise<CouponRedemptionRecord[]> => {
+  const { data } = await api.get<{ data: CouponRedemptionRecord[] }>(`/admin/coupons/${couponId}/redemptions`)
+  return data.data
+}
+
 export const listExchangeRates = async (): Promise<ExchangeRateRecord[]> => {
   const { data } = await api.get<{ data: ExchangeRateRecord[] }>('/admin/coupons/exchange-rates')
   return data.data

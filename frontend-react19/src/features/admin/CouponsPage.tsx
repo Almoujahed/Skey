@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Search, Edit2, Loader2, Ticket, Percent, Tag, Power } from 'lucide-react'
+import { Plus, Search, Edit2, Loader2, Ticket, Percent, Tag, Power, History } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   AdminCoupon,
+  CouponRedemptionRecord,
   ExchangeRateRecord,
   createAdminCoupon,
   listAdminCoupons,
+  listCouponRedemptions,
   listExchangeRates,
   updateAdminCoupon,
   upsertExchangeRate,
@@ -70,6 +72,21 @@ export default function CouponsPage() {
   const [editing, setEditing] = useState<AdminCoupon | null>(null)
   const [form, setForm] = useState<CouponFormState>(emptyForm())
   const [rateForm, setRateForm] = useState({ baseCurrency: 'YER', quoteCurrency: 'USD', rate: '' })
+  const [historyCoupon, setHistoryCoupon] = useState<AdminCoupon | null>(null)
+  const [historyRows, setHistoryRows] = useState<CouponRedemptionRecord[]>([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+
+  const openHistory = async (coupon: AdminCoupon) => {
+    setHistoryCoupon(coupon)
+    setHistoryLoading(true)
+    try {
+      setHistoryRows(await listCouponRedemptions(coupon.id))
+    } catch (error) {
+      toast.error(errorText(error))
+    } finally {
+      setHistoryLoading(false)
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -245,6 +262,7 @@ export default function CouponsPage() {
                 </div>
                 <div className="flex gap-2 mt-4 pt-3 border-t">
                   <button onClick={() => openEdit(coupon)} className="flex-1 inline-flex justify-center items-center gap-1 px-3 py-2 bg-gray-100 rounded text-sm"><Edit2 className="w-4 h-4" /> تعديل</button>
+                  <button onClick={() => void openHistory(coupon)} className="px-3 py-2 bg-gray-100 rounded" title="سجل الاسترداد"><History className="w-4 h-4" /></button>
                   <button onClick={() => void toggleCoupon(coupon)} className="px-3 py-2 bg-gray-100 rounded" title="تفعيل/تعطيل"><Power className="w-4 h-4" /></button>
                 </div>
               </div>
@@ -287,6 +305,52 @@ export default function CouponsPage() {
                 <button disabled={saving} className="px-4 py-2 bg-orange-500 text-white rounded disabled:opacity-50">{saving ? 'جاري الحفظ...' : 'حفظ'}</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {historyCoupon && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setHistoryCoupon(null)}>
+          <div className="bg-white rounded-xl p-6 w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold">سجل الاسترداد — {historyCoupon.code}</h3>
+              <button onClick={() => setHistoryCoupon(null)} className="px-3 py-1 border rounded text-sm">إغلاق</button>
+            </div>
+            {historyLoading ? (
+              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-orange-500" /></div>
+            ) : historyRows.length === 0 ? (
+              <p className="text-center text-gray-500 py-8">لا توجد عمليات استرداد لهذا الكوبون بعد.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-right">
+                  <thead className="bg-gray-50 text-gray-600">
+                    <tr>
+                      <th className="p-2">الطلب</th>
+                      <th className="p-2">الحالة</th>
+                      <th className="p-2">الخصم</th>
+                      <th className="p-2">التاريخ</th>
+                      <th className="p-2">الاستخدام</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historyRows.map((row) => (
+                      <tr key={row.id} className="border-t border-gray-100">
+                        <td className="p-2 font-mono text-xs">{row.orderNumber || row.orderId}</td>
+                        <td className="p-2">{row.orderStatus || '—'}</td>
+                        <td className="p-2">{Number(row.discountAmount)} {row.currency}</td>
+                        <td className="p-2 text-xs">{new Date(row.createdAt).toLocaleString('ar')}</td>
+                        <td className="p-2">
+                          {row.releasedAt ? (
+                            <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">مُعاد ({row.releaseReason || 'إلغاء'})</span>
+                          ) : (
+                            <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">مستهلك</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}

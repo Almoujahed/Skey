@@ -419,6 +419,8 @@ export class OrderService {
         await restoreStock(manager, item.productId, item.quantity, { source: 'order.cancel', referenceId: order.id });
       }
 
+      await couponService.releaseRedemptionForOrder(manager, order.id, 'order.cancelled');
+
       await orderHistoryRepository.save({
         orderId: order.id,
         status: 'cancelled',

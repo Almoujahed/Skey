@@ -1,13 +1,23 @@
 import { NextFunction, Request, Response } from 'express';
-import { couponService } from '../services/business/couponService';
+import { assertSingleCouponPayload, couponService } from '../services/business/couponService';
 import { couponAdminService } from '../services/business/couponAdminService';
 
 export const quoteCoupon = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = (req as any).user?.userId;
+    assertSingleCouponPayload(req.body);
     const { code, items } = req.body;
     const quote = await couponService.quote(userId, code, items);
     res.json({ success: true, data: quote });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listAdminCouponRedemptions = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const rows = await couponAdminService.listRedemptions(req.params.id);
+    res.json({ success: true, data: rows });
   } catch (error) {
     next(error);
   }

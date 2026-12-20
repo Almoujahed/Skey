@@ -180,6 +180,30 @@ export class CouponAdminService {
     return repository.save(existing);
   }
 
+  async listRedemptions(couponId: string) {
+    const coupon = await AppDataSource.getRepository(Coupon).findOne({ where: { id: couponId } });
+    if (!coupon) throw new NotFoundError('Coupon');
+    return AppDataSource.getRepository(CouponRedemption)
+      .createQueryBuilder('redemption')
+      .leftJoin('orders', 'order', 'order.id = redemption.order_id')
+      .select('redemption.id', 'id')
+      .addSelect('redemption.order_id', 'orderId')
+      .addSelect('order.order_number', 'orderNumber')
+      .addSelect('order.status', 'orderStatus')
+      .addSelect('redemption.user_id', 'userId')
+      .addSelect('redemption.discount_amount', 'discountAmount')
+      .addSelect('redemption.eligible_subtotal', 'eligibleSubtotal')
+      .addSelect('redemption.currency', 'currency')
+      .addSelect('redemption.threshold_currency', 'thresholdCurrency')
+      .addSelect('redemption.exchange_rate', 'exchangeRate')
+      .addSelect('redemption.created_at', 'createdAt')
+      .addSelect('redemption.released_at', 'releasedAt')
+      .addSelect('redemption.release_reason', 'releaseReason')
+      .where('redemption.coupon_id = :couponId', { couponId })
+      .orderBy('redemption.created_at', 'DESC')
+      .getRawMany();
+  }
+
   async listExchangeRates() {
     return AppDataSource.getRepository(ExchangeRate).find({
       order: { baseCurrency: 'ASC', quoteCurrency: 'ASC' },

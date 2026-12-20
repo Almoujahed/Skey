@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { orderService, VALID_ORDER_STATUSES } from '../services/business/orderService';
 import { PAYMENT_POLICY } from '../config/paymentPolicy';
 import { ValidationError } from '../utils/errors';
+import { assertSingleCouponPayload } from '../services/business/couponService';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADMIN_ORDER_SORT_FIELDS = ['createdAt', 'total', 'status', 'orderNumber'];
@@ -47,6 +48,7 @@ export const getOrderById = async (req: Request, res: Response, next: NextFuncti
 export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = (req as any).user?.userId;
+    assertSingleCouponPayload(req.body);
     const { addressId, paymentMethod, couponCode, notes } = req.body;
     const items = req.body.items;
     const idempotencyKey = (req.header('idempotency-key') || '').trim().slice(0, 128) || undefined;

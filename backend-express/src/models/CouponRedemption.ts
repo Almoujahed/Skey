@@ -37,4 +37,10 @@ export class CouponRedemption {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
+
+  @Column({ name: 'released_at', type: process.env.DB_TYPE === 'sqlite' ? 'datetime' : 'timestamptz', nullable: true })
+  releasedAt?: Date;
+
+  @Column({ name: 'release_reason', type: 'varchar', length: 50, nullable: true })
+  releaseReason?: string;
 }

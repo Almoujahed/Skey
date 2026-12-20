@@ -1,4 +1,4 @@
-import { EntityManager } from 'typeorm';
+import { EntityManager, IsNull, Not } from 'typeorm';
 import { AppDataSource } from '../../config/database';
 import { STORE_BASE_CURRENCY, calculateDeliveryFee, normalizeCurrency, roundMoney } from '../../config/currency';
 import { Coupon } from '../../models/Coupon';
@@ -127,8 +127,12 @@ export class CouponService {
     }
 
     if (coupon.maxUses !== undefined && coupon.maxUses !== null) {
-      const redemptionCount = await redemptionRepository.count({ where: { couponId: coupon.id } });
-      const orderCount = await orderRepository.count({ where: { couponCode: coupon.code } });
+      const redemptionCount = await redemptionRepository.count({
+        where: { couponId: coupon.id, releasedAt: IsNull() },
+      });
+      const orderCount = await orderRepository.count({
+        where: { couponCode: coupon.code, status: Not('cancelled') },
+      });
       if (Math.max(Number(coupon.usesCount || 0), redemptionCount, orderCount) >= Number(coupon.maxUses)) {
         reject('COUPON_USAGE_LIMIT_REACHED', 'Coupon usage limit has been reached');
       }
@@ -136,10 +140,10 @@ export class CouponService {
 
     if (coupon.maxUsesPerUser !== undefined && coupon.maxUsesPerUser !== null) {
       const userRedemptions = await redemptionRepository.count({
-        where: { couponId: coupon.id, userId: input.userId },
+        where: { couponId: coupon.id, userId: input.userId, releasedAt: IsNull() },
       });
       const userOrders = await orderRepository.count({
-        where: { userId: input.userId, couponCode: coupon.code },
+        where: { userId: input.userId, couponCode: coupon.code, status: Not('cancelled') },
       });
       if (Math.max(userRedemptions, userOrders) >= Number(coupon.maxUsesPerUser)) {
         reject('COUPON_USER_USAGE_LIMIT_REACHED', 'Coupon usage limit for this customer has been reached');
@@ -268,6 +272,38 @@ export class CouponService {
       .getRepository(Coupon)
       .increment({ id: evaluation.coupon.id }, 'usesCount', 1);
   }
+
+  async releaseRedemptionForOrder(manager: EntityManager, orderId: string, reason: string): Promise<void> {
+    const releasedAt = new Date();
+    const result = await manager
+      .getRepository(CouponRedemption)
+      .createQueryBuilder()
+      .update(CouponRedemption)
+      .set({ releasedAt, releaseReason: reason.slice(0, 50) })
+      .where('order_id = :orderId AND released_at IS NULL', { orderId })
+      .execute();
+    if (!result.affected) return;
+
+    const redemption = await manager.getRepository(CouponRedemption).findOne({ where: { orderId } });
+    if (!redemption) return;
+
+    await manager
+      .getRepository(Coupon)
+      .createQueryBuilder()
+      .update(Coupon)
+      .set({ usesCount: () => 'CASE WHEN uses_count > 0 THEN uses_count - 1 ELSE 0 END' })
+      .where('id = :id', { id: redemption.couponId })
+      .execute();
+  }
 }
+
+export const assertSingleCouponPayload = (body: { couponCode?: unknown; couponCodes?: unknown }): void => {
+  if (Array.isArray(body.couponCodes) && body.couponCodes.length > 1) {
+    throw new AppError('Multiple coupons are not supported for a single order', 400, 'MULTI_COUPON_NOT_SUPPORTED');
+  }
+  if (typeof body.couponCode === 'string' && body.couponCode.includes(',')) {
+    throw new AppError('Multiple coupons are not supported for a single order', 400, 'MULTI_COUPON_NOT_SUPPORTED');
+  }
+};
 
 export const couponService = new CouponService();
