@@ -129,6 +129,8 @@ import adminCategoryRoutes from './routes/adminCategoryRoutes';
 import centralSyncRoutes from './routes/centralSyncRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import integrationRoutes from './routes/integrationRoutes';
+import couponRoutes from './routes/couponRoutes';
+import adminCouponRoutes from './routes/adminCouponRoutes';
 
 // Rate limiting: strict limiter for auth endpoints, general limiter for the rest of the API
 app.use(`${API_PREFIX}/auth`, authRateLimiter, authRoutes);
@@ -144,10 +146,12 @@ app.use(`${API_PREFIX}/offers`, offerRoutes);
 app.use(`${API_PREFIX}`, categoryRoutes);
 app.use(`${API_PREFIX}`, customerRoutes);
 app.use(`${API_PREFIX}`, inventoryRoutes);
+app.use(`${API_PREFIX}/coupons`, couponRoutes);
 app.use(`${API_PREFIX}/admin/orders`, adminOrderRoutes);
 app.use(`${API_PREFIX}/admin/dashboard`, adminDashboardRoutes);
 app.use(`${API_PREFIX}/admin/products`, adminProductRoutes);
 app.use(`${API_PREFIX}/admin/categories`, adminCategoryRoutes);
+app.use(`${API_PREFIX}/admin/coupons`, adminCouponRoutes);
 app.use(`${API_PREFIX}/admin/sync`, centralSyncRoutes);
 // Payment system: admin reconciliation + customer bank-transfer endpoints +
 // provider webhooks. Mounted at BOTH scopes so customer routes live under

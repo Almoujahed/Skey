@@ -21,6 +21,8 @@ export { Wallet } from './Wallet';
 export { WalletTransaction } from './WalletTransaction';
 export { Notification } from './Notification';
 export { Coupon } from './Coupon';
+export { CouponRedemption } from './CouponRedemption';
+export { ExchangeRate } from './ExchangeRate';
 export { Payment } from './Payment';
 export { PaymentAudit } from './PaymentAudit';
 export { IdempotencyKey } from './IdempotencyKey';

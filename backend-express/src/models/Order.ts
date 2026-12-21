@@ -74,6 +74,24 @@ export class Order {
   @Column({ name: 'coupon_discount', type: 'decimal', precision: 10, scale: 2, nullable: true })
   couponDiscount?: number
 
+  @Column({ type: 'varchar', length: 8, default: 'YER' })
+  currency!: string
+
+  @Column({ name: 'eligible_subtotal', type: 'decimal', precision: 14, scale: 2, default: 0 })
+  eligibleSubtotal!: number
+
+  @Column({ name: 'threshold_currency', type: 'varchar', length: 8, nullable: true })
+  thresholdCurrency?: string
+
+  @Column({ name: 'exchange_rate', type: 'decimal', precision: 20, scale: 8, nullable: true })
+  exchangeRate?: number
+
+  @Column({ name: 'discount_currency', type: 'varchar', length: 8, nullable: true })
+  discountCurrency?: string
+
+  @Column({ name: 'coupon_snapshot', type: 'simple-json', nullable: true })
+  couponSnapshot?: Record<string, unknown>
+
   @Column({ name: 'delivery_notes', type: 'text', nullable: true })
   deliveryNotes?: string
 
