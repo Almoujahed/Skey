@@ -22,17 +22,24 @@ export const comparePassword = async (password: string, hash: string): Promise<b
 // JWT UTILS
 // ============================================
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET environment variable is required');
-}
+// Read lazily so a missing JWT_SECRET in one Vercel environment (e.g. Preview)
+// does not crash module import for public routes and /health; token operations
+// still fail closed with the exact same error when no secret is configured.
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+  return secret;
+};
 const JWT_ACCESS_EXPIRY = process.env.JWT_ACCESS_EXPIRY || '15m';
 const JWT_REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY || '7d';
 const JWT_ISSUER = process.env.JWT_ISSUER || 'skeystore';
 const JWT_AUDIENCE = process.env.JWT_AUDIENCE || 'skeystore-users';
 
 export const generateTokenPair = (payload: Omit<JwtPayload, 'iat' | 'exp'>): TokenPair => {
-  const accessToken = jwt.sign(payload, JWT_SECRET!, {
+  const jwtSecret = getJwtSecret();
+  const accessToken = jwt.sign(payload, jwtSecret, {
     expiresIn: JWT_ACCESS_EXPIRY as any,
     issuer: JWT_ISSUER,
     audience: JWT_AUDIENCE,
@@ -43,7 +50,7 @@ export const generateTokenPair = (payload: Omit<JwtPayload, 'iat' | 'exp'>): Tok
     // the same user within the same second are byte-identical and the second
     // insert violates the UNIQUE constraint on refresh_tokens.token_hash.
     { userId: payload.userId, type: 'refresh', jti: uuidv4() },
-    JWT_SECRET,
+    jwtSecret,
     {
       expiresIn: JWT_REFRESH_EXPIRY as any,
       issuer: JWT_ISSUER,
@@ -61,14 +68,14 @@ export const generateTokenPair = (payload: Omit<JwtPayload, 'iat' | 'exp'>): Tok
 };
 
 export const verifyToken = (token: string): JwtPayload => {
-  return jwt.verify(token, JWT_SECRET!, {
+  return jwt.verify(token, getJwtSecret(), {
     issuer: JWT_ISSUER,
     audience: JWT_AUDIENCE,
   }) as JwtPayload;
 };
 
 export const verifyRefreshToken = (token: string): { userId: string } => {
-  const payload = jwt.verify(token, JWT_SECRET!, {
+  const payload = jwt.verify(token, getJwtSecret(), {
     issuer: JWT_ISSUER,
     audience: JWT_AUDIENCE,
   }) as jwt.JwtPayload;

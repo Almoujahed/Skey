@@ -19,6 +19,7 @@ const isServerless = process.env.VERCEL === '1';
 
 export const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
+  exitOnError: false,
   defaultMeta: {
     service: 'skey-store-api',
     environment: process.env.NODE_ENV || 'development',

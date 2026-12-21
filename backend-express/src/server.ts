@@ -21,6 +21,7 @@ import { setupSwagger } from './config/swagger';
 const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const API_PREFIX = process.env.API_PREFIX || '/api/v1';
+const isServerless = process.env.VERCEL === '1';
 
 // ============================================
 // MIDDLEWARE
@@ -41,6 +42,22 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(requestIdMiddleware);
 app.use(requestLogger);
 
+// ============================================
+// HEALTH CHECK (liveness — independent of DB connectivity)
+// ============================================
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      version: '1.0.0',
+      environment: process.env.NODE_ENV || 'development',
+    },
+  });
+});
+
 // Database initialization for serverless deployments (Vercel).
 // startServer() below never runs there, so the DataSource must be initialized
 // lazily on the first request of each cold start. The memoized promise gives a
@@ -60,7 +77,7 @@ const ensureDatabaseInitialized = (): Promise<unknown> => {
   return dbInitPromise;
 };
 
-if (process.env.VERCEL === '1') {
+if (isServerless) {
   app.use(async (_req, _res, next) => {
     try {
       await ensureDatabaseInitialized();
@@ -80,22 +97,6 @@ app.use(
     },
   })
 );
-
-// ============================================
-// HEALTH CHECK
-// ============================================
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    data: {
-      status: 'healthy',
-      timestamp: new Date().toISOString(),
-      version: '1.0.0',
-      environment: process.env.NODE_ENV || 'development',
-    },
-  });
-});
 
 // Swagger / OpenAPI docs
 setupSwagger(app);
@@ -239,19 +240,25 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
-// Handle uncaught errors
+// Handle uncaught errors. In serverless (Vercel), exiting the process kills the
+// worker mid-invocation and surfaces as 500 FUNCTION_INVOCATION_FAILED; log and
+// keep the worker alive so Express errorHandler can respond cleanly.
 process.on('uncaughtException', (error) => {
   logger.error('Uncaught Exception:', error);
-  process.exit(1);
+  if (!isServerless) {
+    process.exit(1);
+  }
 });
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled Rejection:', reason);
-  process.exit(1);
+  if (!isServerless) {
+    process.exit(1);
+  }
 });
 
 // Only start the server when running locally (not on Vercel)
-if (process.env.VERCEL !== '1') {
+if (!isServerless) {
   startServer();
 }
 

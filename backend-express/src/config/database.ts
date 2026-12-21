@@ -15,13 +15,14 @@ import {
 dotenv.config();
 
 const isSqlite = process.env.DB_TYPE === 'sqlite';
+const isServerless = process.env.VERCEL === '1';
 const sqliteFile = process.env.DB_FILE || path.join(process.cwd(), 'data', 'blinkit.sqlite');
 const databaseUrl = process.env.DATABASE_URL;
 
 const dataSourceOptions: any = {
   type: isSqlite ? 'sqlite' : 'postgres',
   database: isSqlite ? sqliteFile : process.env.DB_NAME || 'blinkit',
-  synchronize: process.env.NODE_ENV === 'development',
+  synchronize: !isServerless && process.env.NODE_ENV === 'development',
   logging: process.env.DB_LOGGING === 'true',
   entities: [
     User, Role, Permission, UserRole, RolePermission,
@@ -131,7 +132,16 @@ const guardCurrentConfig = (): void => {
   });
 };
 
-guardCurrentConfig(); // evaluated at module load, before any connection can be created
+try {
+  guardCurrentConfig(); // evaluated at module load, before any connection can be created
+} catch (error) {
+  // Local processes fail closed immediately at import time. On Vercel, throwing
+  // during module evaluation kills the function before Express exists (500
+  // FUNCTION_INVOCATION_FAILED on every route); defer to initializeDatabase(),
+  // which re-runs guardCurrentConfig() and passes the error to errorHandler.
+  if (!isServerless) throw error;
+  console.error('🚨 Database configuration refused at startup:', (error as Error).message);
+}
 
 export const AppDataSource = new DataSource(dataSourceOptions);
 
