@@ -102,6 +102,15 @@ export const getOrderTracking = async (req: Request, res: Response, next: NextFu
 // ADMIN ORDER MANAGEMENT
 // ============================================
 
+export const getAdminOrderStatusCounts = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const data = await orderService.getAdminOrderStatusCounts();
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getAdminOrders = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { status, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = req.query;

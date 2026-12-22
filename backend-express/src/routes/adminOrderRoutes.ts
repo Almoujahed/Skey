@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getAdminOrders,
+  getAdminOrderStatusCounts,
   getAdminOrderById,
   updateOrderStatus,
   deleteOrder,
@@ -10,6 +11,7 @@ import { authenticate, requireAdmin } from '../middleware/auth';
 const router = Router();
 
 router.get('/', authenticate as any, requireAdmin as any, getAdminOrders as any);
+router.get('/status-counts', authenticate as any, requireAdmin as any, getAdminOrderStatusCounts as any);
 router.get('/:id', authenticate as any, requireAdmin as any, getAdminOrderById as any);
 router.patch('/:id/status', authenticate as any, requireAdmin as any, updateOrderStatus as any);
 router.delete('/:id', authenticate as any, requireAdmin as any, deleteOrder as any);
