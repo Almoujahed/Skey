@@ -132,6 +132,11 @@ import paymentRoutes from './routes/paymentRoutes';
 import integrationRoutes from './routes/integrationRoutes';
 import couponRoutes from './routes/couponRoutes';
 import adminCouponRoutes from './routes/adminCouponRoutes';
+import adminTaxSettingsRoutes from './routes/adminTaxSettingsRoutes';
+import adminPaymentMethodsSettingsRoutes from './routes/adminPaymentMethodsSettingsRoutes';
+import adminMerchantRoutes from './routes/adminMerchantRoutes';
+import merchantRoutes from './routes/merchantRoutes';
+import { getPublicBankTransferInfo } from './controllers/paymentMethodsConfigController';
 
 // Rate limiting: strict limiter for auth endpoints, general limiter for the rest of the API
 app.use(`${API_PREFIX}/auth`, authRateLimiter, authRoutes);
@@ -148,11 +153,16 @@ app.use(`${API_PREFIX}`, categoryRoutes);
 app.use(`${API_PREFIX}`, customerRoutes);
 app.use(`${API_PREFIX}`, inventoryRoutes);
 app.use(`${API_PREFIX}/coupons`, couponRoutes);
+app.use(`${API_PREFIX}/payment-methods/bank-transfer`, getPublicBankTransferInfo as any);
+app.use(`${API_PREFIX}/merchants`, merchantRoutes);
 app.use(`${API_PREFIX}/admin/orders`, adminOrderRoutes);
 app.use(`${API_PREFIX}/admin/dashboard`, adminDashboardRoutes);
 app.use(`${API_PREFIX}/admin/products`, adminProductRoutes);
 app.use(`${API_PREFIX}/admin/categories`, adminCategoryRoutes);
 app.use(`${API_PREFIX}/admin/coupons`, adminCouponRoutes);
+app.use(`${API_PREFIX}/admin/merchants`, adminMerchantRoutes);
+app.use(`${API_PREFIX}/admin/settings/payment-methods`, adminPaymentMethodsSettingsRoutes);
+app.use(`${API_PREFIX}/admin/settings`, adminTaxSettingsRoutes);
 app.use(`${API_PREFIX}/admin/sync`, centralSyncRoutes);
 // Payment system: admin reconciliation + customer bank-transfer endpoints +
 // provider webhooks. Mounted at BOTH scopes so customer routes live under
@@ -176,9 +186,14 @@ app.use(`${API_PREFIX}/integration`, integrationRoutes);
 app.get('*', (req, res, next) => {
   if (!req.path.startsWith(API_PREFIX) && !req.path.startsWith('/uploads') && !req.path.startsWith('/health')) {
     // In the serverless bundle public/ may be absent — failing to send it must
-    // never surface as a 500. Answer with a clean JSON 404 instead.
-    const indexPath = path.join(process.cwd(), 'public', 'index.html');
-    if (fs.existsSync(indexPath)) {
+    // never surface as a 500. On Vercel, includeFiles puts public/ next to the
+    // compiled function (use __dirname); locally it lives under process.cwd().
+    // Answer with a clean JSON 404 only when no copy exists.
+    const indexPath = [
+      path.join(__dirname, 'public', 'index.html'),
+      path.join(process.cwd(), 'public', 'index.html'),
+    ].find((p) => fs.existsSync(p));
+    if (indexPath) {
       res.sendFile(indexPath);
     } else {
       res.status(404).json({
