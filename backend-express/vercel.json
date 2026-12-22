@@ -3,12 +3,12 @@
   "installCommand": "npm install --include=dev --include=optional",
   "buildCommand": "npm run build",
   "functions": { "api/index.ts": { "maxDuration": 30 } },
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.ts" },
-    { "source": "/api-docs(.*)", "destination": "/api/index.ts" },
-    { "source": "/health", "destination": "/api/index.ts" },
-    { "source": "/uploads/(.*)", "destination": "/api/index.ts" },
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.ts" },
+    { "src": "/api-docs(.*)", "dest": "/api/index.ts" },
+    { "src": "/health", "dest": "/api/index.ts" },
+    { "src": "/uploads/(.*)", "dest": "/api/index.ts" },
     { "handle": "filesystem" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
