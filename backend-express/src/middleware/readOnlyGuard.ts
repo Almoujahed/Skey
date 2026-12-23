@@ -1,0 +1,62 @@
+import { Request, Response, NextFunction } from 'express';
+
+/**
+ * Demo read-only guard.
+ *
+ * Active ONLY when API_READ_ONLY === 'true' (intended for the Vercel
+ * preview/demo environment only — production never sets this variable, so
+ * the guard is completely inert there). Rejects every mutating request
+ * outside an explicit allowlist. Enforcement is at the API layer, before
+ * authentication and before any database work.
+ *
+ * Fail-closed by design: an unlisted POST/PUT/PATCH/DELETE is rejected, so
+ * a forgotten write endpoint can never slip through.
+ *
+ * Allowlist rationale (each verified in code):
+ *  - POST /auth/login, /auth/logout — session surface required for any
+ *    inspection. The read-only login variant performs zero DB writes
+ *    (see authService). /auth/refresh is deliberately NOT listed: the
+ *    storefront never calls it, and blocking it guarantees zero
+ *    token-rotation writes.
+ *  - POST /warehouses, /warehouses/:id, /warehouses/:id/stock — read-only
+ *    lookups implemented as POST (filter-body style).
+ *  - POST /groups, /categories — read-only catalog lookups via POST.
+ *  - POST /coupons/quote — pure price computation (no persistence).
+ */
+
+export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
+
+const API_PREFIX = process.env.API_PREFIX || '/api/v1';
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+const ALLOWED_MUTATING: RegExp[] = [
+  /^\/auth\/login$/,
+  /^\/auth\/logout$/,
+  /^\/warehouses$/,
+  /^\/warehouses\/[^/]+$/,
+  /^\/warehouses\/[^/]+\/stock$/,
+  /^\/groups$/,
+  /^\/categories$/,
+  /^\/coupons\/quote$/,
+];
+
+export const readOnlyGuard = (req: Request, res: Response, next: NextFunction): void => {
+  if (!isReadOnlyMode() || !MUTATING_METHODS.has(req.method)) {
+    next();
+    return;
+  }
+
+  const path = req.path.startsWith(API_PREFIX) ? req.path.slice(API_PREFIX.length) : req.path;
+  if (ALLOWED_MUTATING.some((pattern) => pattern.test(path))) {
+    next();
+    return;
+  }
+
+  res.status(403).json({
+    success: false,
+    error: {
+      code: 'READ_ONLY_MODE',
+      message: 'Demo environment is read-only. Write operations are disabled.',
+    },
+  });
+};

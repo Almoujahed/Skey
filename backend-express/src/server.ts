@@ -9,6 +9,8 @@ import { initializeSkeyDatabase } from './config/skeyDatabase';
 import { getUploadsRoot } from './config/uploadPath';
 import { corsOptions, securityHeaders, compressionMiddleware, hppMiddleware, sanitizeMiddleware, requestIdMiddleware, requestLogger, apiRateLimiter, authRateLimiter } from './middleware/common';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { readOnlyGuard } from './middleware/readOnlyGuard';
+import { demoDataMasking } from './middleware/demoDataMasking';
 import logger from './config/logger';
 import { setupSwagger } from './config/swagger';
 
@@ -132,6 +134,14 @@ import paymentRoutes from './routes/paymentRoutes';
 import integrationRoutes from './routes/integrationRoutes';
 import couponRoutes from './routes/couponRoutes';
 import adminCouponRoutes from './routes/adminCouponRoutes';
+
+// Demo read-only guard — mounted first so it also covers /auth (login/logout
+// stay allowlisted). Rejects mutating API requests when API_READ_ONLY is set
+// (Vercel preview only). Inert in production where the variable is absent.
+app.use(API_PREFIX, readOnlyGuard);
+// Demo PII masking — masks customer personal data in JSON responses under
+// the same flag. Inert in production.
+app.use(API_PREFIX, demoDataMasking);
 
 // Rate limiting: strict limiter for auth endpoints, general limiter for the rest of the API
 app.use(`${API_PREFIX}/auth`, authRateLimiter, authRoutes);

@@ -162,8 +162,14 @@ export class AuthService {
       throw new AuthenticationError('Invalid credentials');
     }
 
-    user.lastLoginAt = new Date();
-    await userRepo().save(user);
+    // Read-only demo mode (API_READ_ONLY): authenticate and sign tokens
+    // without touching the database — skip the lastLoginAt stamp and the
+    // refresh-token persistence. JWT signing/verification is unchanged.
+    const readOnlyMode = process.env.API_READ_ONLY === 'true';
+    if (!readOnlyMode) {
+      user.lastLoginAt = new Date();
+      await userRepo().save(user);
+    }
 
     const { accessToken, refreshToken } = generateTokenPair({
       userId: user.id,
@@ -172,11 +178,13 @@ export class AuthService {
       permissions: [],
     });
 
-    const refreshTokenEntity = new RefreshToken();
-    refreshTokenEntity.userId = user.id;
-    refreshTokenEntity.tokenHash = hashToken(refreshToken);
-    refreshTokenEntity.expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await refreshTokenRepo().save(refreshTokenEntity);
+    if (!readOnlyMode) {
+      const refreshTokenEntity = new RefreshToken();
+      refreshTokenEntity.userId = user.id;
+      refreshTokenEntity.tokenHash = hashToken(refreshToken);
+      refreshTokenEntity.expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      await refreshTokenRepo().save(refreshTokenEntity);
+    }
 
     return {
       user: {
@@ -239,6 +247,11 @@ export class AuthService {
   }
 
   async logout(refreshToken?: string): Promise<void> {
+    // Read-only demo mode: nothing was persisted at login, so there is
+    // nothing to revoke — skip the database update entirely.
+    if (process.env.API_READ_ONLY === 'true') {
+      return;
+    }
     if (refreshToken) {
       const storedToken = await refreshTokenRepo().findOne({ where: { tokenHash: hashToken(refreshToken) } });
       if (storedToken) {
