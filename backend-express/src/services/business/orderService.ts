@@ -523,6 +523,7 @@ export class OrderService {
   async getAdminOrders(
     options: {
       status?: string;
+      facet?: string;
       search?: string;
       page?: number;
       limit?: number;
@@ -539,7 +540,7 @@ export class OrderService {
     limit: number;
     totalPages: number;
   }> {
-    const { status, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = options;
+    const { status, facet, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = options;
 
     const queryBuilder = orderRepo()
       .createQueryBuilder('order')
@@ -548,6 +549,12 @@ export class OrderService {
       .leftJoinAndSelect('order.user', 'user')
       .leftJoinAndSelect('order.statusHistory', 'history')
       .where('order.deletedAt IS NULL');
+
+    // Facet filtering for the admin sidebar (all/deleted/pending_payment/...).
+    if (facet === 'deleted') {
+      queryBuilder.withDeleted();
+    }
+    applyOrderFacet(queryBuilder, facet);
 
     if (status && VALID_ORDER_STATUSES.includes(status as string)) {
       queryBuilder.andWhere('order.status = :status', { status });
