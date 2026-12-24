@@ -31,29 +31,40 @@ redis.on('error', (err) => {
   console.error('❌ Redis error:', err);
 });
 
+// Cache-key namespace isolation. Redis is shared across deployments, so an
+// isolated deployment (the demo preview) MUST NOT read or invalidate another
+// environment's cached entries. Explicit CACHE_KEY_PREFIX wins; otherwise a
+// non-public DB_SCHEMA derives a mandatory per-schema prefix. Production
+// (no vars) keeps unprefixed keys — behavior unchanged.
+const cacheKeyPrefix: string =
+  process.env.CACHE_KEY_PREFIX ??
+  (process.env.DB_SCHEMA && process.env.DB_SCHEMA !== 'public' ? `${process.env.DB_SCHEMA}:` : '');
+
+const withPrefix = (key: string): string => `${cacheKeyPrefix}${key}`;
+
 export const cache = {
   async get<T>(key: string): Promise<T | null> {
-    const value = await redis.get(key);
+    const value = await redis.get(withPrefix(key));
     return value ? JSON.parse(value) : null;
   },
 
   async set(key: string, value: unknown, ttlSeconds: number = 3600): Promise<void> {
-    await redis.setex(key, ttlSeconds, JSON.stringify(value));
+    await redis.setex(withPrefix(key), ttlSeconds, JSON.stringify(value));
   },
 
   async del(key: string): Promise<void> {
-    await redis.del(key);
+    await redis.del(withPrefix(key));
   },
 
   async delPattern(pattern: string): Promise<void> {
-    const keys = await redis.keys(pattern);
+    const keys = await redis.keys(withPrefix(pattern));
     if (keys.length > 0) {
       await redis.del(...keys);
     }
   },
 
   async exists(key: string): Promise<boolean> {
-    const result = await redis.exists(key);
+    const result = await redis.exists(withPrefix(key));
     return result === 1;
   },
 };

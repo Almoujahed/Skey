@@ -47,6 +47,10 @@ if (isSqlite) {
   // External hosting style DATABASE_URL takes precedence
   dataSourceOptions.url = databaseUrl;
   dataSourceOptions.ssl = process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+  // Schema targeting for isolated deployments (the demo preview runs against
+  // its own PostgreSQL schema in the same database). Defaults to 'public' —
+  // production connections are unchanged.
+  dataSourceOptions.schema = process.env.DB_SCHEMA || 'public';
 } else {
   dataSourceOptions.host = process.env.DB_HOST || 'localhost';
   dataSourceOptions.port = parseInt(process.env.DB_PORT || '5432', 10);
@@ -226,9 +230,17 @@ CREATE INDEX        IF NOT EXISTS idx_idem_user    ON idempotency_keys ("user_id
  */
 export const paymentSelfHealEnabled = (): boolean => process.env.PAYMENT_SCHEMA_SELF_HEAL === 'true';
 
-const applySchemaSelfHeal = async (): Promise<void> => {
+export const applySchemaSelfHeal = async (): Promise<void> => {
   if (dataSourceOptions.type === 'sqlite') {
     return; // dev database is managed by synchronize
+  }
+  // The DDL below uses UNQUALIFIED table names, so it would target whatever
+  // search_path resolves to. It is strictly a public-schema maintenance step
+  // and must never run from an isolated-schema (demo) connection.
+  const schema = (dataSourceOptions.schema as string | undefined) || 'public';
+  if (schema !== 'public') {
+    console.log(`⏭️  Schema self-heal skipped (connection targets schema "${schema}", not 'public')`);
+    return;
   }
   await AppDataSource.query(SCHEMA_SELF_HEAL_DDL);
   // M2 payment DDL: gated (see paymentSelfHealEnabled). Production default is
