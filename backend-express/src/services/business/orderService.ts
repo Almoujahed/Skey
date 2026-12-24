@@ -75,6 +75,65 @@ export const getAllowedNextStatuses = (status: string): string[] =>
 // rejected until their status flips to 'enabled'.
 export const SUPPORTED_PAYMENT_METHODS: string[] = [...SELECTABLE_PAYMENT_METHODS];
 
+export const ADMIN_ORDER_FACETS = [
+  'all',
+  'deleted',
+  'pending_payment',
+  'pending_review',
+  'in_progress',
+  'ready',
+  'out_for_delivery',
+  'shipped',
+  'delivered',
+  'cancelled',
+  'returned',
+  'pending_return',
+] as const;
+
+export type AdminOrderFacet = (typeof ADMIN_ORDER_FACETS)[number];
+
+const applyOrderFacet = (qb: any, facet?: string): void => {
+  switch (facet) {
+    case 'deleted':
+      qb.where('order.deletedAt IS NOT NULL');
+      break;
+    case 'pending_payment':
+      qb.andWhere("order.paymentStatus = 'pending' AND order.status NOT IN ('cancelled', 'returned')");
+      break;
+    case 'pending_review':
+      qb.andWhere("order.status = 'pending'");
+      break;
+    case 'in_progress':
+      qb.andWhere("order.status = 'confirmed'");
+      break;
+    case 'ready':
+      qb.andWhere("order.status = 'processing'");
+      break;
+    case 'out_for_delivery':
+      qb.andWhere(
+        "order.status = 'shipped' AND EXISTS (SELECT 1 FROM driver_assignments da WHERE da.order_id = order.id AND da.status IN ('picked_up', 'in_transit'))"
+      );
+      break;
+    case 'shipped':
+      qb.andWhere("order.status = 'shipped'");
+      break;
+    case 'delivered':
+      qb.andWhere("order.status = 'delivered'");
+      break;
+    case 'cancelled':
+      qb.andWhere("order.status = 'cancelled'");
+      break;
+    case 'returned':
+      qb.andWhere("order.status = 'returned'");
+      break;
+    case 'pending_return':
+      qb.andWhere("order.status = 'delivered' AND order.paymentStatus = 'refunded'");
+      break;
+    default:
+      break;
+  }
+};
+
 export interface OrderItemInput {
   productId: string;
   quantity: number;
@@ -464,6 +523,7 @@ export class OrderService {
   async getAdminOrders(
     options: {
       status?: string;
+      facet?: string;
       search?: string;
       page?: number;
       limit?: number;
@@ -480,7 +540,7 @@ export class OrderService {
     limit: number;
     totalPages: number;
   }> {
-    const { status, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = options;
+    const { status, facet, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = options;
 
     const queryBuilder = orderRepo()
       .createQueryBuilder('order')
@@ -489,6 +549,12 @@ export class OrderService {
       .leftJoinAndSelect('order.user', 'user')
       .leftJoinAndSelect('order.statusHistory', 'history')
       .where('order.deletedAt IS NULL');
+
+    // Facet filtering for the admin sidebar (all/deleted/pending_payment/...).
+    if (facet === 'deleted') {
+      queryBuilder.withDeleted();
+    }
+    applyOrderFacet(queryBuilder, facet);
 
     if (status && VALID_ORDER_STATUSES.includes(status as string)) {
       queryBuilder.andWhere('order.status = :status', { status });
@@ -537,6 +603,40 @@ export class OrderService {
       limit: Number(limit),
       totalPages: Math.ceil(total / Number(limit)),
     };
+  }
+
+  async getAdminOrderStatusCounts(): Promise<Record<AdminOrderFacet, number>> {
+    const counts = Object.fromEntries(ADMIN_ORDER_FACETS.map((f) => [f, 0])) as Record<AdminOrderFacet, number>;
+
+    const activeRows = await orderRepo()
+      .createQueryBuilder('order')
+      .select('order.status', 'status')
+      .addSelect('COUNT(*)', 'count')
+      .where('order.deletedAt IS NULL')
+      .groupBy('order.status')
+      .getRawMany();
+
+    for (const row of activeRows) {
+      counts.all += Number(row.count) || 0;
+    }
+    const statusCount = (s: string): number => Number(activeRows.find((r) => r.status === s)?.count ?? 0);
+
+    counts.pending_review = statusCount('pending');
+    counts.in_progress = statusCount('confirmed');
+    counts.ready = statusCount('processing');
+    counts.shipped = statusCount('shipped');
+    counts.delivered = statusCount('delivered');
+    counts.cancelled = statusCount('cancelled');
+    counts.returned = statusCount('returned');
+
+    for (const facet of ['deleted', 'pending_payment', 'out_for_delivery', 'pending_return'] as const) {
+      const qb = orderRepo().createQueryBuilder('order').where('order.deletedAt IS NULL');
+      if (facet === 'deleted') qb.withDeleted();
+      applyOrderFacet(qb, facet);
+      counts[facet] = await qb.getCount();
+    }
+
+    return counts;
   }
 
   async getAdminOrderById(id: string): Promise<Order> {

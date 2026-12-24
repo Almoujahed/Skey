@@ -102,9 +102,18 @@ export const getOrderTracking = async (req: Request, res: Response, next: NextFu
 // ADMIN ORDER MANAGEMENT
 // ============================================
 
+export const getAdminOrderStatusCounts = async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const data = await orderService.getAdminOrderStatusCounts();
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getAdminOrders = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { status, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder } = req.query;
+    const { status, search, page = 1, limit = 20, customerId, dateFrom, dateTo, sortBy, sortOrder, facet } = req.query;
 
     if (customerId && !UUID_REGEX.test(customerId as string)) {
       throw new ValidationError('customerId must be a valid UUID');
@@ -132,6 +141,7 @@ export const getAdminOrders = async (req: Request, res: Response, next: NextFunc
 
     const result = await orderService.getAdminOrders({
       status: status as string | undefined,
+      facet: facet as string | undefined,
       search: search as string | undefined,
       page: Number(page),
       limit: Number(limit),
