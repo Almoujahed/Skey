@@ -22,6 +22,10 @@ import { Request, Response, NextFunction } from 'express';
  *    lookups implemented as POST (filter-body style).
  *  - POST /groups, /categories — read-only catalog lookups via POST.
  *  - POST /coupons/quote — pure price computation (no persistence).
+ *  - PATCH /notifications/:id/read, /notifications/read-all — per-user
+ *    read-state flags only. Zero business impact (no orders, prices,
+ *    stock, or ERP effects); required so the admin notifications screen
+ *    can demonstrate real server-side persistence in the demo.
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -38,6 +42,8 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/groups$/,
   /^\/categories$/,
   /^\/coupons\/quote$/,
+  /^\/notifications\/[^/]+\/read$/,
+  /^\/notifications\/read-all$/,
 ];
 
 export const readOnlyGuard = (req: Request, res: Response, next: NextFunction): void => {
