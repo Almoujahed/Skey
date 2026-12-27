@@ -28,6 +28,24 @@ export const deleteProduct = async (req: Request, res: Response, next: NextFunct
   }
 };
 
+export const getAdminProduct = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const product = await productAdminService.getProductForAdmin(req.params.id);
+    res.json({ success: true, data: product });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const attachProductImage = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const image = await productAdminService.attachImageToProduct(req.params.id, req.body ?? {});
+    res.status(201).json({ success: true, data: image });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const bulkPriceUpdate = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const rawUpdates = Array.isArray(req.body?.updates) ? req.body.updates : [];

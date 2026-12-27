@@ -1,5 +1,6 @@
 import { AppDataSource } from '../../config/database';
 import { Product } from '../../models/Product';
+import { ProductImage } from '../../models/ProductImage';
 import { Brand } from '../../models/Brand';
 import { ValidationError, NotFoundError, ConflictError } from '../../utils/errors';
 import logger from '../../config/logger';
@@ -736,6 +737,53 @@ export class ProductAdminService {
     }
 
     return out;
+  }
+
+  async getProductForAdmin(id: string): Promise<Product> {
+    const productId = assertUuid(id, 'Product id');
+    const product = await AppDataSource.getRepository(Product).findOne({
+      where: { id: productId },
+      relations: ['category', 'images', 'variants'],
+    });
+    if (!product) {
+      throw new NotFoundError('Product');
+    }
+    return product;
+  }
+
+  async attachImageToProduct(
+    id: string,
+    input: { imageUrl?: unknown; thumbnailUrl?: unknown; mediumUrl?: unknown; altText?: unknown }
+  ): Promise<ProductImage> {
+    const productId = assertUuid(id, 'Product id');
+    const imageUrl = assertNonEmptyString(input?.imageUrl, 'imageUrl');
+    if (!/^(\/uploads\/|https?:\/\/)/i.test(imageUrl)) {
+      throw new ValidationError('imageUrl must be an uploaded path or a valid HTTP(S) URL');
+    }
+    const product = await AppDataSource.getRepository(Product).findOne({ where: { id: productId } });
+    if (!product) {
+      throw new NotFoundError('Product');
+    }
+
+    const saved = await AppDataSource.transaction(async (manager) => {
+      const imageRepository = manager.getRepository(ProductImage);
+      await imageRepository.update({ productId }, { isPrimary: false });
+      return imageRepository.save(
+        imageRepository.create({
+          productId,
+          imageUrl,
+          thumbnailUrl: assertOptionalNonEmptyString(input?.thumbnailUrl, 'thumbnailUrl') ?? null,
+          mediumUrl: assertOptionalNonEmptyString(input?.mediumUrl, 'mediumUrl') ?? null,
+          altText: assertOptionalNonEmptyString(input?.altText, 'altText') ?? product.name,
+          sortOrder: 0,
+          isPrimary: true,
+          isActive: true,
+        })
+      );
+    });
+
+    await this.invalidateProductCaches();
+    return saved;
   }
 
   private async invalidateProductCaches(): Promise<void> {
