@@ -27,6 +27,7 @@ const ALLOWED: Array<[string, string]> = [
   ['PATCH', '/api/v1/notifications/1/read'],
   ['PATCH', '/api/v1/notifications/read-all'],
   ['POST', '/api/v1/admin/orders'],
+  ['POST', '/api/v1/admin/customers'],
   ['POST', '/api/v1/products'],
   ['PUT', '/api/v1/products/1'],
   ['DELETE', '/api/v1/products/1'],

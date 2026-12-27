@@ -33,6 +33,8 @@ import { Request, Response, NextFunction } from 'express';
  *    POST /admin/products/:id/images, POST /images/upload) — catalog
  *    mutations confined to the isolated demo schema so the admin product
  *    edit/create/delete flows are fully exercisable during inspection.
+ *  - POST /admin/customers — admin customer creation, confined to the
+ *    isolated demo schema.
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -52,6 +54,7 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/notifications\/[^/]+\/read$/,
   /^\/notifications\/read-all$/,
   /^\/admin\/orders$/,
+  /^\/admin\/customers$/,
   /^\/products$/,
   /^\/products\/[^/]+$/,
   /^\/admin\/products\/[^/]+\/images$/,
