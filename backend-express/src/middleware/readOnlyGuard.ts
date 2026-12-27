@@ -29,6 +29,10 @@ import { Request, Response, NextFunction } from 'express';
  *  - POST /admin/orders — admin order creation. Scoped to the isolated
  *    demo schema (DB_SCHEMA=demo); exercises the same server-side
  *    pricing, stock deduction, and payment ledger as the storefront.
+ *  - Product management (POST /products create, PUT/DELETE /products/:id,
+ *    POST /admin/products/:id/images, POST /images/upload) — catalog
+ *    mutations confined to the isolated demo schema so the admin product
+ *    edit/create/delete flows are fully exercisable during inspection.
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -48,6 +52,10 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/notifications\/[^/]+\/read$/,
   /^\/notifications\/read-all$/,
   /^\/admin\/orders$/,
+  /^\/products$/,
+  /^\/products\/[^/]+$/,
+  /^\/admin\/products\/[^/]+\/images$/,
+  /^\/images\/upload$/,
 ];
 
 export const readOnlyGuard = (req: Request, res: Response, next: NextFunction): void => {

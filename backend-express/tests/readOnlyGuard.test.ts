@@ -27,6 +27,11 @@ const ALLOWED: Array<[string, string]> = [
   ['PATCH', '/api/v1/notifications/1/read'],
   ['PATCH', '/api/v1/notifications/read-all'],
   ['POST', '/api/v1/admin/orders'],
+  ['POST', '/api/v1/products'],
+  ['PUT', '/api/v1/products/1'],
+  ['DELETE', '/api/v1/products/1'],
+  ['POST', '/api/v1/admin/products/1/images'],
+  ['POST', '/api/v1/images/upload'],
 ];
 
 const BLOCKED: Array<[string, string]> = [
@@ -59,9 +64,6 @@ const BLOCKED: Array<[string, string]> = [
   ['PUT', '/api/v1/admin/coupons/exchange-rates'],
   ['POST', '/api/v1/admin/sync/upsert'],
   // catalog/product mutations mounted at the API root
-  ['POST', '/api/v1/products'],
-  ['PUT', '/api/v1/products/1'],
-  ['DELETE', '/api/v1/products/1'],
   ['POST', '/api/v1/products/1/reviews'],
   // payments & external surfaces
   ['POST', '/api/v1/payments/bank-transfer/submit'],
