@@ -37,6 +37,9 @@ import { Request, Response, NextFunction } from 'express';
  *    isolated demo schema.
  *  - POST /admin/merchants — partner store creation (user + store rows in
  *    the isolated demo schema only).
+ *  - POST /addresses, POST /orders — the customer purchase chain, so the
+ *    full checkout flow (multi-product orders included) is exercisable
+ *    end-to-end during inspection.
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -58,6 +61,8 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/admin\/orders$/,
   /^\/admin\/customers$/,
   /^\/admin\/merchants$/,
+  /^\/addresses$/,
+  /^\/orders$/,
   /^\/products$/,
   /^\/products\/[^/]+$/,
   /^\/admin\/products\/[^/]+\/images$/,

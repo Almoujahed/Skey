@@ -29,6 +29,8 @@ const ALLOWED: Array<[string, string]> = [
   ['POST', '/api/v1/admin/orders'],
   ['POST', '/api/v1/admin/customers'],
   ['POST', '/api/v1/admin/merchants'],
+  ['POST', '/api/v1/addresses'],
+  ['POST', '/api/v1/orders'],
   ['POST', '/api/v1/products'],
   ['PUT', '/api/v1/products/1'],
   ['DELETE', '/api/v1/products/1'],
@@ -43,12 +45,10 @@ const BLOCKED: Array<[string, string]> = [
   ['POST', '/api/v1/auth/forgot-password'],
   ['POST', '/api/v1/auth/reset-password'],
   // customer writes
-  ['POST', '/api/v1/orders'],
   ['PATCH', '/api/v1/orders/some-id/cancel'],
   ['POST', '/api/v1/cart'],
   ['PATCH', '/api/v1/cart/items/1'],
   ['DELETE', '/api/v1/cart/items/1'],
-  ['POST', '/api/v1/addresses'],
   ['PATCH', '/api/v1/addresses/1'],
   ['DELETE', '/api/v1/addresses/1'],
   // admin writes
@@ -176,9 +176,9 @@ describe('readOnlyGuard inertness (production behavior)', () => {
 
   it('flips behavior immediately when the variable toggles at runtime', async () => {
     process.env.API_READ_ONLY = 'true';
-    expect((await call('POST', '/api/v1/orders')).status).toBe(403);
+    expect((await call('POST', '/api/v1/cart')).status).toBe(403);
     process.env.API_READ_ONLY = 'false';
-    expect((await call('POST', '/api/v1/orders')).status).toBe(200);
+    expect((await call('POST', '/api/v1/cart')).status).toBe(200);
     delete process.env.API_READ_ONLY;
   });
 });
