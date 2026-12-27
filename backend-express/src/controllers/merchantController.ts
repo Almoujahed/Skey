@@ -5,12 +5,9 @@ export const listMerchantStores = async (_req: Request, res: Response, next: Nex
   try {
     const stores = await merchantService.listStores();
     res.json({ success: true, data: stores });
-  } catch (error: any) {
-    // TEMP-DEBUG(demo): surface the real error for live diagnosis
-    res.status(500).json({ success: false, error: { code: 'MERCHANT_DEBUG', message: String(error?.message), stack: String(error?.stack || '').slice(0, 400) } });
-    return;
+  } catch (error) {
+    next(error);
   }
-  next();
 };
 
 export const createMerchantStore = async (req: Request, res: Response, next: NextFunction) => {
