@@ -12,6 +12,9 @@ import { isReadOnlyMode } from './readOnlyGuard';
  * Nothing is hidden from the frontend by removing keys (that would break
  * rendering); values are masked instead. No database content is touched.
  *
+ * Date instances are passed through untouched so timestamps survive
+ * serialization (deep-copying them as plain objects would stringify to {}).
+ *
  * Masked keys (matched case-insensitively anywhere in the payload tree):
  *  - phone / phoneNumber / mobile        -> '+••• ••• •••'
  *  - email                               -> '•••@domain' (domain preserved)
@@ -52,6 +55,9 @@ const maskName = (value: string): string => {
 };
 
 export const maskPayload = (node: unknown): unknown => {
+  if (node instanceof Date) {
+    return node;
+  }
   if (Array.isArray(node)) {
     return node.map((item) => maskPayload(item));
   }

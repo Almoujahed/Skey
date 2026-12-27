@@ -104,6 +104,14 @@ describe('maskPayload (pure function)', () => {
     // structure preserved — same key set as the source
     expect(Object.keys(order.address).sort()).toEqual(Object.keys(ORDER_PAYLOAD.data[0].address).sort());
   });
+
+  it('passes Date instances through untouched so timestamps survive JSON serialization', () => {
+    const createdAt = new Date('2026-12-25T10:00:00.000Z');
+    const masked = maskPayload({ createdAt, lastOrderAt: null, nested: { deliveredAt: createdAt } }) as any;
+    expect(masked.createdAt).toBe(createdAt);
+    expect(masked.lastOrderAt).toBeNull();
+    expect(masked.nested.deliveredAt).toBe(createdAt);
+  });
 });
 
 describe('demoDataMasking middleware with API_READ_ONLY=true', () => {
