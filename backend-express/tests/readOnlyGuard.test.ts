@@ -24,6 +24,9 @@ const ALLOWED: Array<[string, string]> = [
   ['POST', '/api/v1/groups'],
   ['POST', '/api/v1/categories'],
   ['POST', '/api/v1/coupons/quote'],
+  ['PATCH', '/api/v1/notifications/1/read'],
+  ['PATCH', '/api/v1/notifications/read-all'],
+  ['POST', '/api/v1/admin/orders'],
 ];
 
 const BLOCKED: Array<[string, string]> = [
@@ -41,8 +44,6 @@ const BLOCKED: Array<[string, string]> = [
   ['POST', '/api/v1/addresses'],
   ['PATCH', '/api/v1/addresses/1'],
   ['DELETE', '/api/v1/addresses/1'],
-  ['PATCH', '/api/v1/notifications/1/read'],
-  ['PATCH', '/api/v1/notifications/read-all'],
   // admin writes
   ['PATCH', '/api/v1/admin/orders/some-id/status'],
   ['DELETE', '/api/v1/admin/orders/some-id'],

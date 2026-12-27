@@ -8,6 +8,7 @@ import { ShoppingCart } from '../../models/ShoppingCart';
 import { CartItem } from '../../models/CartItem';
 import { UserAddress } from '../../models/UserAddress';
 import { Notification } from '../../models/Notification';
+import { Payment } from '../../models/Payment';
 import crypto from 'crypto';
 import { ValidationError, NotFoundError, PriceChangedError, ConflictError, AppError } from '../../utils/errors';
 import { SELECTABLE_PAYMENT_METHODS } from '../../config/paymentPolicy';
@@ -27,6 +28,12 @@ const sanitizeOrderUser = (order: Order): Order => {
   const user: any = order.user as any;
   if (user) {
     delete user.passwordHash;
+  }
+  for (const item of order.items ?? []) {
+    const product: any = (item as any).product;
+    if (product) {
+      delete product.costPrice;
+    }
   }
   return order;
 };
@@ -74,6 +81,34 @@ export const getAllowedNextStatuses = (status: string): string[] =>
 // POLICY) — today that is cash-on-delivery only; electronic methods stay
 // rejected until their status flips to 'enabled'.
 export const SUPPORTED_PAYMENT_METHODS: string[] = [...SELECTABLE_PAYMENT_METHODS];
+
+export interface AdminCreateOrderInput {
+  userId: string;
+  addressId?: string;
+  address?: {
+    recipientName?: string;
+    phone?: string;
+    region?: string;
+    city: string;
+    subCity?: string;
+    streetAddress: string;
+    buildingName?: string;
+    shortAddressCode?: string;
+    postalCode?: string;
+    deliveryInstructions?: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  items: OrderItemInput[];
+  deliveryMethod?: 'shipping' | 'no_shipping' | 'pickup';
+  freeDelivery?: boolean;
+  deliveryFee?: number;
+  shippingCompany?: string;
+  paymentStatus?: 'pending' | 'paid';
+  paymentMethod?: 'cash' | 'bank_transfer' | 'external';
+  codFee?: number;
+  notes?: string;
+}
 
 export const ADMIN_ORDER_FACETS = [
   'all',
@@ -809,6 +844,191 @@ export class OrderService {
 
     await orderRepo().softDelete(id);
   }
+
+  async adminCreateOrder(adminId: string, input: AdminCreateOrderInput): Promise<Order> {
+    const {
+      userId,
+      addressId,
+      address: addressInput,
+      items,
+      deliveryMethod = 'shipping',
+      freeDelivery = false,
+      deliveryFee: customDeliveryFee,
+      shippingCompany,
+      paymentStatus = 'pending',
+      paymentMethod = 'cash',
+      codFee: rawCodFee = 0,
+      notes,
+    } = input;
+
+    if (!userId || typeof userId !== 'string') {
+      throw new ValidationError('Customer (userId) is required');
+    }
+    if (!items || items.length === 0) {
+      throw new ValidationError('Order items are required');
+    }
+    if (!['shipping', 'no_shipping', 'pickup'].includes(deliveryMethod)) {
+      throw new ValidationError('Invalid deliveryMethod');
+    }
+    if (!['pending', 'paid'].includes(paymentStatus)) {
+      throw new ValidationError('Invalid paymentStatus');
+    }
+    if (!['cash', 'bank_transfer', 'external'].includes(paymentMethod)) {
+      throw new ValidationError('Invalid paymentMethod');
+    }
+    const codFee = paymentMethod === 'cash' ? Number(rawCodFee) || 0 : 0;
+    if (codFee < 0 || (customDeliveryFee !== undefined && Number(customDeliveryFee) < 0)) {
+      throw new ValidationError('Fees cannot be negative');
+    }
+
+    return withStockLock(() =>
+      AppDataSource.transaction(async (manager) => {
+        const user = await manager.getRepository(User).findOne({ where: { id: userId } });
+        if (!user || !user.isActive) {
+          throw new NotFoundError('Customer not found or inactive');
+        }
+
+        let resolvedAddressId = addressId;
+        if (resolvedAddressId) {
+          const owned = await manager.getRepository(UserAddress).findOne({ where: { id: resolvedAddressId, userId } });
+          if (!owned) throw new NotFoundError('Address not found for this customer');
+        } else if (addressInput) {
+          if (!addressInput.city?.trim() || !addressInput.streetAddress?.trim()) {
+            throw new ValidationError('City and street address are required');
+          }
+          if (addressInput.postalCode && !/^\d{4}$/.test(addressInput.postalCode)) {
+            throw new ValidationError('Ethiopian postal code must be exactly 4 digits');
+          }
+          const createdAddress = await manager.getRepository(UserAddress).save(
+            manager.getRepository(UserAddress).create({
+              userId,
+              type: 'home',
+              label: 'Delivery Address',
+              isDefault: false,
+              recipientName: addressInput.recipientName?.trim() || `${user.firstName} ${user.lastName}`.trim(),
+              phone: addressInput.phone?.trim() || user.phone || '+251900000000',
+              country: 'Ethiopia',
+              countryCode: 'ET',
+              city: addressInput.city.trim(),
+              subCity: addressInput.subCity?.trim() || null,
+              neighborhood: addressInput.region?.trim() || null,
+              streetAddress: addressInput.streetAddress.trim(),
+              buildingName: addressInput.buildingName?.trim() || null,
+              landmark: addressInput.shortAddressCode?.trim().toUpperCase() || null,
+              postalCode: addressInput.postalCode?.trim() || null,
+              latitude: addressInput.latitude ?? null,
+              longitude: addressInput.longitude ?? null,
+              deliveryInstructions: addressInput.deliveryInstructions?.trim() || null,
+              isActive: true,
+            })
+          );
+          resolvedAddressId = createdAddress.id;
+        } else {
+          throw new ValidationError('Delivery address is required');
+        }
+
+        const priced = await priceOrderItems(manager, items);
+        if (priced.priceMismatches.length > 0) {
+          throw new PriceChangedError(priced.priceMismatches);
+        }
+        const { lines, subtotal } = priced;
+
+        const shippingFee =
+          freeDelivery || deliveryMethod !== 'shipping'
+            ? 0
+            : customDeliveryFee !== undefined
+              ? roundMoney(Number(customDeliveryFee))
+              : calculateDeliveryFee(subtotal);
+
+        const totalDeliveryAndCod = roundMoney(shippingFee + codFee);
+        const total = roundMoney(subtotal + totalDeliveryAndCod);
+        const ledgerMethod = paymentMethod === 'cash' ? 'cod' : 'bank_transfer';
+        const resolvedPaymentMethod = paymentMethod === 'external' ? 'bank_transfer' : paymentMethod;
+
+        const deductions = lines
+          .map((line) => ({ productId: line.productId, quantity: line.quantity }))
+          .sort((a, b) => a.productId.localeCompare(b.productId));
+        for (const deduction of deductions) {
+          await deductStock(manager, deduction.productId, deduction.quantity, { source: 'admin.order.create' });
+        }
+
+        const metaNote = [
+          `Created by admin (${adminId})`,
+          `Delivery: ${deliveryMethod}${freeDelivery ? ' (free)' : ''}`,
+          shippingCompany ? `Carrier: ${shippingCompany}` : null,
+          codFee > 0 ? `COD fee: ${codFee}` : null,
+          notes?.trim() || null,
+        ]
+          .filter(Boolean)
+          .join(' | ');
+
+        const order = await manager.getRepository(Order).save(
+          manager.getRepository(Order).create({
+            orderNumber: generateOrderNumber(),
+            userId,
+            addressId: resolvedAddressId,
+            status: 'pending',
+            paymentStatus,
+            paymentMethod: resolvedPaymentMethod,
+            subtotal,
+            deliveryFee: totalDeliveryAndCod,
+            discount: 0,
+            tax: 0,
+            total,
+            currency: STORE_BASE_CURRENCY,
+            eligibleSubtotal: subtotal,
+            thresholdCurrency: STORE_BASE_CURRENCY,
+            exchangeRate: 1,
+            discountCurrency: STORE_BASE_CURRENCY,
+            deliveryNotes: metaNote,
+            estimatedDelivery: new Date(Date.now() + (deliveryMethod === 'pickup' ? 60 : 24 * 60) * 60 * 1000),
+            items: lines.map((line) => ({
+              productId: line.productId,
+              variantId: line.variantId,
+              name: line.name,
+              image: line.image,
+              price: line.unitPrice,
+              quantity: line.quantity,
+              total: line.total,
+            })),
+          })
+        );
+
+        const payment = await paymentService.createPaymentForOrder(manager, {
+          orderId: order.id,
+          method: ledgerMethod,
+          amount: Number(order.total),
+          currency: order.currency,
+        });
+
+        if (paymentStatus === 'paid' || paymentMethod === 'external') {
+          await manager.getRepository(Payment).update(payment.id, {
+            ...(paymentStatus === 'paid' ? { status: 'paid', verifiedBy: adminId, verifiedAt: new Date() } : {}),
+            ...(paymentMethod === 'external' ? { provider: 'external' } : {}),
+          });
+        }
+
+        await manager.getRepository(OrderStatusHistory).save({
+          orderId: order.id,
+          status: 'pending',
+          notes: 'Order created by admin',
+          changedBy: adminId,
+        });
+
+        await manager.getRepository(Notification).save({
+          userId,
+          title: 'Order Created',
+          message: `Your order #${order.orderNumber} has been created successfully.`,
+          type: 'order',
+          data: { orderId: order.id, orderNumber: order.orderNumber },
+          actionUrl: `/orders/${order.id}`,
+        });
+
+        return order;
+      })
+    );
+  }
+
 }
 
 export const orderService = new OrderService();

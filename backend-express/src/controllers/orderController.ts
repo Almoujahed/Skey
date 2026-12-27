@@ -167,6 +167,17 @@ export const getAdminOrders = async (req: Request, res: Response, next: NextFunc
   }
 };
 
+export const createAdminOrder = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const adminId = (req as any).user?.userId;
+    const created = await orderService.adminCreateOrder(adminId, req.body ?? {});
+    const fullOrder = await orderService.getAdminOrderById(created.id);
+    res.status(201).json({ success: true, data: fullOrder, message: 'Order created successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getAdminOrderById = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;

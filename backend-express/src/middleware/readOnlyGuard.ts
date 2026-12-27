@@ -26,6 +26,9 @@ import { Request, Response, NextFunction } from 'express';
  *    read-state flags only. Zero business impact (no orders, prices,
  *    stock, or ERP effects); required so the admin notifications screen
  *    can demonstrate real server-side persistence in the demo.
+ *  - POST /admin/orders — admin order creation. Scoped to the isolated
+ *    demo schema (DB_SCHEMA=demo); exercises the same server-side
+ *    pricing, stock deduction, and payment ledger as the storefront.
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -44,6 +47,7 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/coupons\/quote$/,
   /^\/notifications\/[^/]+\/read$/,
   /^\/notifications\/read-all$/,
+  /^\/admin\/orders$/,
 ];
 
 export const readOnlyGuard = (req: Request, res: Response, next: NextFunction): void => {
