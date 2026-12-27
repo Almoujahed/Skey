@@ -7,9 +7,10 @@ export const listMerchantStores = async (_req: Request, res: Response, next: Nex
     res.json({ success: true, data: stores });
   } catch (error: any) {
     // TEMP-DEBUG(demo): surface the real error for live diagnosis
-    return res.status(500).json({ success: false, error: { code: 'MERCHANT_DEBUG', message: String(error?.message), stack: String(error?.stack || '').split('
-').slice(0, 6) } });
+    res.status(500).json({ success: false, error: { code: 'MERCHANT_DEBUG', message: String(error?.message), stack: String(error?.stack || '').slice(0, 400) } });
+    return;
   }
+  next();
 };
 
 export const createMerchantStore = async (req: Request, res: Response, next: NextFunction) => {
