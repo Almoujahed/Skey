@@ -9,7 +9,8 @@ import {
   Category, Brand, Product, ProductImage, ProductVariant, ProductReview, ImageAsset,
   ShoppingCart, CartItem, Order, OrderItem, OrderStatusHistory,
   Wallet, WalletTransaction, Notification, Coupon, CouponRedemption, ExchangeRate,
-  DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement
+  DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement,
+  MerchantStore
 } from '../models';
 
 dotenv.config();
@@ -30,7 +31,8 @@ const dataSourceOptions: any = {
     Category, Brand, Product, ProductImage, ProductVariant, ProductReview,
     ShoppingCart, CartItem, Order, OrderItem, OrderStatusHistory, ImageAsset,
     Wallet, WalletTransaction, Notification, Coupon, CouponRedemption, ExchangeRate,
-    DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement
+    DeliveryZone, Driver, DriverAssignment, Banner, Payment, PaymentAudit, IdempotencyKey, InventoryMovement,
+    MerchantStore
   ],
   // NOTE: migrations are not executed at runtime (migrationsRun is not enabled) and the
   // schema is managed via synchronize/one-time bootstrap. The glob must target compiled
