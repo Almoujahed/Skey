@@ -32,3 +32,4 @@ export { DriverAssignment } from './DriverAssignment';
 export { Banner } from './Banner';
 export { ImageAsset } from './ImageAsset';
 export { InventoryMovement } from './InventoryMovement';
+export { MerchantStore } from './MerchantStore';

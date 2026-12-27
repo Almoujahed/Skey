@@ -35,6 +35,8 @@ import { Request, Response, NextFunction } from 'express';
  *    edit/create/delete flows are fully exercisable during inspection.
  *  - POST /admin/customers — admin customer creation, confined to the
  *    isolated demo schema.
+ *  - POST /admin/merchants — partner store creation (user + store rows in
+ *    the isolated demo schema only).
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -55,6 +57,7 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/notifications\/read-all$/,
   /^\/admin\/orders$/,
   /^\/admin\/customers$/,
+  /^\/admin\/merchants$/,
   /^\/products$/,
   /^\/products\/[^/]+$/,
   /^\/admin\/products\/[^/]+\/images$/,
