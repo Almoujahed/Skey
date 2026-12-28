@@ -58,6 +58,41 @@ export class ImageService {
     const thumbnailPath = computeObjectPath(hash, 'thumbnail', ext);
     const mediumPath = computeObjectPath(hash, 'medium', ext);
 
+    // Serverless deployments (Vercel) have an ephemeral/read-only filesystem:
+    // files written under /uploads vanish between invocations, so the saved
+    // URLs 404 right after a successful upload. In that mode the processed
+    // bytes are persisted inside the asset row (jsonb metadata) and served
+    // through GET /api/v1/images/:hash/file instead of the static dir.
+    const serverlessDbMode = process.env.VERCEL === '1';
+    if (serverlessDbMode) {
+      const apiPrefix = process.env.API_PREFIX || '/api/v1';
+      const fileUrl = (variant: string) => `${apiPrefix}/images/${hash}/file?variant=${variant}`;
+      const asset = this.repo().create({
+        hash,
+        originalName: file.originalname,
+        mimeType: `image/${format}`,
+        sizeBytes: primary.size,
+        width: primary.width,
+        height: primary.height,
+        provider: 'db',
+        primaryUrl: fileUrl('primary'),
+        thumbnailUrl: fileUrl('thumbnail'),
+        mediumUrl: fileUrl('medium'),
+        largeUrl: fileUrl('primary'),
+        imageFormat: format,
+        metadata: {
+          altText: options?.altText,
+          dbPrimary: primary.buffer.toString('base64'),
+          dbThumbnail: thumbnail.buffer.toString('base64'),
+          dbMedium: medium.buffer.toString('base64'),
+          ...(options?.metadata || {}),
+        },
+        usageCount: 1,
+      });
+      logger.info(`Uploaded image asset ${asset.hash} via db (serverless mode)`);
+      return this.repo().save(asset);
+    }
+
     const [primaryUrl, thumbnailUrl, mediumUrl] = await Promise.all([
       provider.upload(primary.buffer, primaryPath, `image/${format}`),
       provider.upload(thumbnail.buffer, thumbnailPath, `image/${format}`),

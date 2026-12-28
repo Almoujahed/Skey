@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { ImageService } from '../services/imageService/ImageService';
 import logger from '../config/logger';
 
@@ -87,5 +87,28 @@ export const deleteImage = async (req: Request, res: Response): Promise<void> =>
         message: error instanceof Error ? error.message : 'Failed to delete image',
       },
     });
+  }
+};
+
+// Serves the image binary straight from the asset row. Required on
+// serverless deployments where the local filesystem is ephemeral and the
+// stored /uploads URLs would 404 (see ImageService serverless db mode).
+export const getImageFile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const asset = await imageService.getImageByHash(req.params.hash);
+    const variant = String(req.query.variant || 'primary');
+    const meta: any = asset?.metadata || {};
+    const b64 =
+      variant === 'thumbnail' ? meta.dbThumbnail : variant === 'medium' ? meta.dbMedium : meta.dbPrimary;
+    if (!asset || !b64) {
+      res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Image not found' } });
+      return;
+    }
+    const buffer = Buffer.from(String(b64), 'base64');
+    res.setHeader('Content-Type', asset.mimeType || 'image/webp');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.status(200).send(buffer);
+  } catch (error) {
+    next(error);
   }
 };
