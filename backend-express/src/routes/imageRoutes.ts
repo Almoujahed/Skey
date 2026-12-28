@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { uploadImage, getImageByHash, deleteImage } from '../controllers/imageController';
+import { uploadImage, getImageByHash, getImageFile, deleteImage } from '../controllers/imageController';
 import { uploadProductImageMemory } from '../config/multerMemory';
 import { authenticate, optionalAuth, requireAdmin } from '../middleware/auth';
 
@@ -13,6 +13,9 @@ router.post(
   uploadProductImageMemory.single('image'),
   uploadImage as any
 );
+
+// GET /api/v1/images/:hash/file — binary served from the asset row (serverless-safe)
+router.get('/:hash/file', optionalAuth as any, getImageFile as any);
 
 // GET /api/v1/images/:hash
 router.get('/:hash', optionalAuth as any, getImageByHash as any);
