@@ -40,6 +40,8 @@ import { Request, Response, NextFunction } from 'express';
  *  - POST /addresses, POST /orders — the customer purchase chain, so the
  *    full checkout flow (multi-product orders included) is exercisable
  *    end-to-end during inspection.
+ *  - POST/DELETE /auth/me/avatar — profile picture upload/removal for the
+ *    signed-in account (image asset + avatar_url only).
  */
 
 export const isReadOnlyMode = (): boolean => process.env.API_READ_ONLY === 'true';
@@ -63,6 +65,7 @@ const ALLOWED_MUTATING: RegExp[] = [
   /^\/admin\/merchants$/,
   /^\/addresses$/,
   /^\/orders$/,
+  /^\/auth\/me\/avatar$/,
   /^\/products$/,
   /^\/products\/[^/]+$/,
   /^\/admin\/products\/[^/]+\/images$/,

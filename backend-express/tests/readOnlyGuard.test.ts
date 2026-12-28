@@ -31,6 +31,8 @@ const ALLOWED: Array<[string, string]> = [
   ['POST', '/api/v1/admin/merchants'],
   ['POST', '/api/v1/addresses'],
   ['POST', '/api/v1/orders'],
+  ['POST', '/api/v1/auth/me/avatar'],
+  ['DELETE', '/api/v1/auth/me/avatar'],
   ['POST', '/api/v1/products'],
   ['PUT', '/api/v1/products/1'],
   ['DELETE', '/api/v1/products/1'],
