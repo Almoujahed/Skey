@@ -37,9 +37,36 @@ export class ImageService {
 
     const hash = computeContentHash(file.buffer);
     const existing = await this.repo().findOne({ where: { hash } });
+    const serverlessDbMode = process.env.VERCEL === '1';
 
     if (existing) {
       existing.usageCount += 1;
+      const meta: any = existing.metadata || {};
+      if (serverlessDbMode && !meta.dbPrimary) {
+        // Legacy file-based row from before serverless db mode: the file is
+        // long gone, but the caller still has the buffer — regenerate the
+        // variants and upgrade the row in place so its URLs work again.
+        const apiPrefix = process.env.API_PREFIX || '/api/v1';
+        const format = getDefaultFormat();
+        const [p, t, m] = await Promise.all([
+          compressAndConvert(file.buffer),
+          generateVariant(file.buffer, 150),
+          generateVariant(file.buffer, 600),
+        ]);
+        existing.provider = 'db';
+        existing.mimeType = `image/${format}`;
+        existing.primaryUrl = `${apiPrefix}/images/${hash}/file?variant=primary`;
+        existing.thumbnailUrl = `${apiPrefix}/images/${hash}/file?variant=thumbnail`;
+        existing.mediumUrl = `${apiPrefix}/images/${hash}/file?variant=medium`;
+        existing.largeUrl = existing.primaryUrl;
+        existing.imageFormat = format;
+        existing.metadata = {
+          ...meta,
+          dbPrimary: p.buffer.toString('base64'),
+          dbThumbnail: t.buffer.toString('base64'),
+          dbMedium: m.buffer.toString('base64'),
+        };
+      }
       await this.repo().save(existing);
       return existing;
     }
@@ -63,7 +90,6 @@ export class ImageService {
     // URLs 404 right after a successful upload. In that mode the processed
     // bytes are persisted inside the asset row (jsonb metadata) and served
     // through GET /api/v1/images/:hash/file instead of the static dir.
-    const serverlessDbMode = process.env.VERCEL === '1';
     if (serverlessDbMode) {
       const apiPrefix = process.env.API_PREFIX || '/api/v1';
       const fileUrl = (variant: string) => `${apiPrefix}/images/${hash}/file?variant=${variant}`;
