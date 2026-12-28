@@ -69,3 +69,21 @@ export const me = async (req: Request, res: Response, next: NextFunction) => {
     next(error);
   }
 };
+
+export const uploadMyAvatar = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await authService.updateAvatar((req as any).user.userId, req.file);
+    res.json({ success: true, data: user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteMyAvatar = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await authService.deleteAvatar((req as any).user.userId);
+    res.json({ success: true, data: user });
+  } catch (error) {
+    next(error);
+  }
+};

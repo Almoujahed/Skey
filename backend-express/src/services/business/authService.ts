@@ -11,6 +11,9 @@ import {
   hashToken,
 } from '../../utils/helpers';
 import { ValidationError, AuthenticationError, ConflictError, SkeyUnavailableError } from '../../utils/errors';
+import { ImageService } from '../imageService/ImageService';
+
+const imageService = new ImageService();
 
 const userRepo = () => AppDataSource.getRepository(User);
 const refreshTokenRepo = () => AppDataSource.getRepository(RefreshToken);
@@ -247,6 +250,27 @@ export class AuthService {
         await refreshTokenRepo().save(storedToken);
       }
     }
+  }
+
+  async updateAvatar(userId: string, file?: Express.Multer.File): Promise<Record<string, unknown>> {
+    if (!file) throw new ValidationError('Image file is required');
+    const user = await userRepo().findOne({ where: { id: userId } });
+    if (!user) throw new AuthenticationError('User not found');
+    const asset = await imageService.uploadImage(file, {
+      altText: 'Profile avatar',
+      metadata: { userId, purpose: 'profile-avatar' },
+    });
+    user.avatarUrl = asset.primaryUrl;
+    await userRepo().save(user);
+    return this.me(userId);
+  }
+
+  async deleteAvatar(userId: string): Promise<Record<string, unknown>> {
+    const user = await userRepo().findOne({ where: { id: userId } });
+    if (!user) throw new AuthenticationError('User not found');
+    user.avatarUrl = null;
+    await userRepo().save(user);
+    return this.me(userId);
   }
 
   async me(userId: string): Promise<Record<string, unknown>> {
