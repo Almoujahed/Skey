@@ -1,4 +1,4 @@
-export const STORE_BASE_CURRENCY = (process.env.SKEY_BASE_CURRENCY || 'YER').toUpperCase();
+export const STORE_BASE_CURRENCY = (process.env.SKEY_BASE_CURRENCY || 'USD').toUpperCase();
 
 export const normalizeCurrency = (value: unknown, fallback = STORE_BASE_CURRENCY): string => {
   const currency = String(value || fallback).trim().toUpperCase();
