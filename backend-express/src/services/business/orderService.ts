@@ -21,6 +21,13 @@ import { couponService } from './couponService';
 
 const orderRepo = () => AppDataSource.getRepository(Order);
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const assertOrderUuid = (id: unknown): string => {
+  const v = String(id || '');
+  if (!UUID_RE.test(v)) throw new NotFoundError('Order');
+  return v;
+};
+
 // The embedded order.user relation is the full User entity; strip credential
 // fields before the order is serialized into any API response. Database and
 // entity behavior are unchanged — this only affects outgoing JSON.
@@ -675,6 +682,7 @@ export class OrderService {
   }
 
   async getAdminOrderById(id: string): Promise<Order> {
+    id = assertOrderUuid(id);
     const order = await orderRepo()
       .createQueryBuilder('order')
       .leftJoinAndSelect('order.items', 'items')
@@ -717,6 +725,7 @@ export class OrderService {
   }
 
   async updateOrderStatus(input: UpdateOrderStatusInput): Promise<Order> {
+    input.id = assertOrderUuid(input.id);
     const { id, status, notes, adminId } = input;
 
     if (!status || !VALID_ORDER_STATUSES.includes(status)) {
@@ -825,6 +834,7 @@ export class OrderService {
   }
 
   async deleteOrder(id: string): Promise<void> {
+    id = assertOrderUuid(id);
     const order = await orderRepo().findOne({ where: { id } });
     if (!order) {
       throw new NotFoundError('Order not found');
